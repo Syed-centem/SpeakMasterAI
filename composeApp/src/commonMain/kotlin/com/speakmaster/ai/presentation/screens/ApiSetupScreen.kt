@@ -1,7 +1,9 @@
 package com.speakmaster.ai.presentation.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -84,12 +86,15 @@ fun ApiSetupScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text("English Level", color = AuroraColors.TextSecondary, fontSize = 12.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     levels.forEach { lvl ->
                         FilterChip(
                             selected = englishLevel == lvl,
                             onClick = { englishLevel = lvl },
-                            label = { Text(lvl, fontSize = 11.sp) }
+                            label = { Text(lvl, fontSize = 11.sp, maxLines = 1, softWrap = false) }
                         )
                     }
                 }
@@ -147,12 +152,15 @@ fun ApiSetupScreen(
 
                 Spacer(Modifier.height(10.dp))
                 Text("Gemini Live Prebuilt Voice", color = AuroraColors.TextSecondary, fontSize = 12.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     voices.forEach { v ->
                         FilterChip(
                             selected = geminiVoice == v,
                             onClick = { geminiVoice = v },
-                            label = { Text(v, fontSize = 11.sp) }
+                            label = { Text(v, fontSize = 11.sp, maxLines = 1, softWrap = false) }
                         )
                     }
                 }

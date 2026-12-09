@@ -115,7 +115,7 @@ fun ProgressScheduleScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
                     Text("Automatic Scheduled Calls", color = AuroraColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Text("App rings & launches AI Coach automatically at your exact routine time", color = AuroraColors.TextSecondary, fontSize = 12.sp)
                 }
@@ -124,11 +124,12 @@ fun ProgressScheduleScreen(
                         editingSchedule = null
                         showCreateDialog = true
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AuroraColors.ElectricCyan, contentColor = AuroraColors.ObsidianBg)
+                    colors = ButtonDefaults.buttonColors(containerColor = AuroraColors.ElectricCyan, contentColor = AuroraColors.ObsidianBg),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     Icon(Icons.Rounded.AddAlarm, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Add Routine", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("Add Routine", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, softWrap = false)
                 }
             }
         }

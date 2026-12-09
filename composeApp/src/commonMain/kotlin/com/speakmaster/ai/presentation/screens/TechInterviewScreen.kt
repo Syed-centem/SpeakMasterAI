@@ -41,15 +41,15 @@ fun TechInterviewScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
                 Text(
-                    "Java Full Stack & SDE Interview Prep",
+                    "Java Full Stack & SDE Prep",
                     color = AuroraColors.TextPrimary,
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    "Senior Technical Interviewer • Adaptive Q&A & Spoken 10/10 Model Answers",
+                    "Adaptive Q&A & Spoken 10/10 Model Answers",
                     color = AuroraColors.TextSecondary,
                     fontSize = 12.sp
                 )
@@ -62,11 +62,12 @@ fun TechInterviewScreen(
                         interviewQuestion = ui.questions.firstOrNull()
                     )
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = AuroraColors.RoyalViolet)
+                colors = ButtonDefaults.buttonColors(containerColor = AuroraColors.RoyalViolet),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Icon(Icons.Rounded.Mic, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Live Mock Interview", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Mock Call", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
         }
 

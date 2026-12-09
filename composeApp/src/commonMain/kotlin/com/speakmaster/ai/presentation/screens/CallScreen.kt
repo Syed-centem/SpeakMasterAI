@@ -123,11 +123,12 @@ fun CallScreen(
                         }
                         Button(
                             onClick = { callVm.endCall() },
-                            colors = ButtonDefaults.buttonColors(containerColor = AuroraColors.CoralFix)
+                            colors = ButtonDefaults.buttonColors(containerColor = AuroraColors.CoralFix),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Icon(Icons.Rounded.CallEnd, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("End", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("End", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                 }

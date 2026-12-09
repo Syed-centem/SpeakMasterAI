@@ -54,22 +54,23 @@ fun LiveStudioScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
                     Text(
                         text = "Welcome back, ${ui.profile.userName}",
                         color = AuroraColors.TextPrimary,
-                        fontSize = 24.sp,
+                        fontSize = 22.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${ui.profile.englishLevel} • ${ui.profile.streakDays}-day fluency streak • ${ui.profile.totalSessions} sessions",
+                        text = "${ui.profile.englishLevel} • ${ui.profile.streakDays}-day streak • ${ui.profile.totalSessions} sessions",
                         color = AuroraColors.TextSecondary,
-                        fontSize = 13.sp
+                        fontSize = 12.sp
                     )
                 }
                 OutlinedButton(
                     onClick = { nav.openApiSetup() },
                     shape = RoundedCornerShape(50),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
                         if (hasGeminiKey) AuroraColors.EmeraldMastery.copy(alpha = 0.6f) else AuroraColors.AmberFiller
@@ -83,9 +84,11 @@ fun LiveStudioScreen(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (hasGeminiKey) "AI Voice Ready" else "Configure API Keys",
+                        text = if (hasGeminiKey) "AI Ready" else "API Keys",
                         color = AuroraColors.TextPrimary,
-                        fontSize = 12.sp
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

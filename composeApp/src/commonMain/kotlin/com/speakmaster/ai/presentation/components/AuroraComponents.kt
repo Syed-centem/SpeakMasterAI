@@ -193,11 +193,7 @@ fun LiveDiffCard(
         borderColor = AuroraColors.ElectricCyan.copy(alpha = 0.35f),
         containerColor = Color(0xFF0E1525)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.AutoAwesome, null, tint = AuroraColors.ElectricCyan, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
@@ -208,7 +204,7 @@ fun LiveDiffCard(
                     fontSize = 14.sp
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MetricChip("Fluency ${eval.fluencyScore}%", AuroraColors.ElectricCyan)
                 MetricChip("Clarity ${eval.pronunciationScore}%", AuroraColors.EmeraldMastery)
             }
@@ -413,6 +409,8 @@ fun MetricChip(label: String, color: Color) {
             color = color,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
     }
