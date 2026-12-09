@@ -1,0 +1,206 @@
+CREATE TABLE user_profile (
+    id INTEGER PRIMARY KEY NOT NULL DEFAULT 1,
+    user_name TEXT NOT NULL DEFAULT 'Alex',
+    english_level TEXT NOT NULL DEFAULT 'Intermediate',
+    target_role TEXT NOT NULL DEFAULT 'Java Full Stack & SDE',
+    daily_goal_minutes INTEGER NOT NULL DEFAULT 20,
+    total_sessions INTEGER NOT NULL DEFAULT 0,
+    streak_days INTEGER NOT NULL DEFAULT 1,
+    fluency_score REAL NOT NULL DEFAULT 72.0,
+    pronunciation_score REAL NOT NULL DEFAULT 74.0,
+    grammar_accuracy REAL NOT NULL DEFAULT 76.0,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE phrase_entry (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category TEXT NOT NULL,
+    phrase TEXT NOT NULL,
+    meaning TEXT NOT NULL,
+    example_sentence TEXT NOT NULL,
+    nuance_note TEXT NOT NULL,
+    difficulty TEXT NOT NULL DEFAULT 'Intermediate',
+    mastered INTEGER NOT NULL DEFAULT 0,
+    practice_count INTEGER NOT NULL DEFAULT 0,
+    last_practiced_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE mistake_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id INTEGER NOT NULL DEFAULT 0,
+    user_utterance TEXT NOT NULL,
+    corrected_sentence TEXT NOT NULL,
+    grammar_rule TEXT NOT NULL,
+    category TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    filler_words TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    reviewed INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE interview_question (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    track TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    difficulty TEXT NOT NULL,
+    question TEXT NOT NULL,
+    key_points TEXT NOT NULL,
+    model_answer TEXT NOT NULL,
+    user_best_score INTEGER NOT NULL DEFAULT 0,
+    last_practiced_at INTEGER NOT NULL DEFAULT 0,
+    is_saved_to_vault INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE call_schedule (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    hour INTEGER NOT NULL,
+    minute INTEGER NOT NULL,
+    days_mask INTEGER NOT NULL DEFAULT 127,
+    duration_minutes INTEGER NOT NULL DEFAULT 15,
+    persona_mode TEXT NOT NULL,
+    auto_answer INTEGER NOT NULL DEFAULT 1,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    last_triggered_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE session_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    persona_mode TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    duration_seconds INTEGER NOT NULL,
+    fluency_score REAL NOT NULL,
+    pronunciation_score REAL NOT NULL,
+    grammar_score REAL NOT NULL,
+    filler_count INTEGER NOT NULL,
+    summary TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE daily_knowledge (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date_key TEXT NOT NULL,
+    category TEXT NOT NULL,
+    title TEXT NOT NULL,
+    story_text TEXT NOT NULL,
+    vocab_json TEXT NOT NULL,
+    discussion_prompt TEXT NOT NULL,
+    completed INTEGER NOT NULL DEFAULT 0
+);
+
+-- User Profile Queries
+selectUserProfile:
+SELECT * FROM user_profile WHERE id = 1;
+
+upsertUserProfile:
+INSERT OR REPLACE INTO user_profile(
+    id, user_name, english_level, target_role, daily_goal_minutes,
+    total_sessions, streak_days, fluency_score, pronunciation_score, grammar_accuracy, updated_at
+) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Phrase Queries
+selectAllPhrases:
+SELECT * FROM phrase_entry ORDER BY category ASC, id ASC;
+
+selectPhrasesByCategory:
+SELECT * FROM phrase_entry WHERE category = ? ORDER BY id ASC;
+
+countPhrases:
+SELECT COUNT(*) FROM phrase_entry;
+
+insertPhrase:
+INSERT INTO phrase_entry(
+    category, phrase, meaning, example_sentence, nuance_note, difficulty, mastered, practice_count, last_practiced_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updatePhraseMastery:
+UPDATE phrase_entry SET mastered = ?, practice_count = practice_count + 1, last_practiced_at = ? WHERE id = ?;
+
+-- Mistake Log Queries
+selectAllMistakes:
+SELECT * FROM mistake_log ORDER BY created_at DESC;
+
+insertMistake:
+INSERT INTO mistake_log(
+    session_id, user_utterance, corrected_sentence, grammar_rule, category, severity, filler_words, created_at, reviewed
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+markMistakeReviewed:
+UPDATE mistake_log SET reviewed = ? WHERE id = ?;
+
+-- Interview Question Queries
+selectAllInterviewQuestions:
+SELECT * FROM interview_question ORDER BY track ASC, id ASC;
+
+selectInterviewQuestionsByTrack:
+SELECT * FROM interview_question WHERE track = ? ORDER BY id ASC;
+
+selectSavedVaultQuestions:
+SELECT * FROM interview_question WHERE is_saved_to_vault = 1 ORDER BY last_practiced_at DESC, id ASC;
+
+countInterviewQuestions:
+SELECT COUNT(*) FROM interview_question;
+
+insertInterviewQuestion:
+INSERT INTO interview_question(
+    track, topic, difficulty, question, key_points, model_answer, user_best_score, last_practiced_at, is_saved_to_vault
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateInterviewQuestionScore:
+UPDATE interview_question SET user_best_score = MAX(user_best_score, ?), last_practiced_at = ? WHERE id = ?;
+
+toggleInterviewVault:
+UPDATE interview_question SET is_saved_to_vault = ? WHERE id = ?;
+
+-- Call Schedule Queries
+selectAllSchedules:
+SELECT * FROM call_schedule ORDER BY hour ASC, minute ASC;
+
+selectEnabledSchedules:
+SELECT * FROM call_schedule WHERE enabled = 1 ORDER BY hour ASC, minute ASC;
+
+selectScheduleById:
+SELECT * FROM call_schedule WHERE id = ?;
+
+countSchedules:
+SELECT COUNT(*) FROM call_schedule;
+
+insertSchedule:
+INSERT INTO call_schedule(
+    title, hour, minute, days_mask, duration_minutes, persona_mode, auto_answer, enabled, last_triggered_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateSchedule:
+UPDATE call_schedule SET
+    title = ?, hour = ?, minute = ?, days_mask = ?, duration_minutes = ?, persona_mode = ?, auto_answer = ?, enabled = ?
+WHERE id = ?;
+
+updateScheduleTriggered:
+UPDATE call_schedule SET last_triggered_at = ? WHERE id = ?;
+
+deleteSchedule:
+DELETE FROM call_schedule WHERE id = ?;
+
+-- Session History Queries
+selectAllSessions:
+SELECT * FROM session_history ORDER BY created_at DESC;
+
+insertSession:
+INSERT INTO session_history(
+    persona_mode, topic, duration_seconds, fluency_score, pronunciation_score, grammar_score, filler_count, summary, created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Daily Knowledge Queries
+selectAllDailyKnowledge:
+SELECT * FROM daily_knowledge ORDER BY id DESC;
+
+countDailyKnowledge:
+SELECT COUNT(*) FROM daily_knowledge;
+
+insertDailyKnowledge:
+INSERT INTO daily_knowledge(
+    date_key, category, title, story_text, vocab_json, discussion_prompt, completed
+) VALUES (?, ?, ?, ?, ?, ?, ?);
+
+markDailyKnowledgeCompleted:
+UPDATE daily_knowledge SET completed = ? WHERE id = ?;
