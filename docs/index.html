@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakMaster AI — English Fluency Coach &amp; Java/SDE Mock Interview Studio</title>
+  <meta name="description" content="Cross-platform Kotlin Multiplatform AI Voice Coach &amp; Senior Technical Interviewer for Android and Windows Desktop." />
+  <style>
+    :root {
+      --bg: #080B12;
+      --card: #111726;
+      --card-elevated: #161F33;
+      --border: #1E293B;
+      --cyan: #00F0FF;
+      --violet: #8B5CF6;
+      --emerald: #10B981;
+      --coral: #F43F5E;
+      --amber: #F59E0B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.10), transparent 36%),
+        radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(8, 11, 18, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--cyan); }
+
+    /* Buttons & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: rgba(0, 240, 255, 0.10);
+      color: var(--cyan);
+    }
+    .pill-violet {
+      border-color: rgba(139, 92, 246, 0.45);
+      background: rgba(139, 92, 246, 0.14);
+      color: #C4B5FD;
+    }
+    .pill-emerald {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-cyan {
+      background: var(--cyan);
+      color: var(--bg);
+      box-shadow: 0 8px 28px rgba(0, 240, 255, 0.28);
+    }
+    .btn-violet {
+      background: var(--violet);
+      color: #fff;
+      box-shadow: 0 8px 28px rgba(139, 92, 246, 0.28);
+    }
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .hero h1 {
+      margin-top: 18px;
+      font-size: clamp(2.2rem, 4.4vw, 3.45rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 850;
+    }
+    .gradient-text {
+      background: linear-gradient(95deg, var(--cyan), #7DD3FC, var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 600px;
+    }
+    .hero-actions {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero-stats {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--cyan);
+    }
+    .stat span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Orb Stage */
+    .orb-card {
+      background: linear-gradient(160deg, rgba(17, 23, 38, 0.96), rgba(20, 15, 40, 0.92));
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 26px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    #orbCanvas {
+      width: 240px;
+      height: 240px;
+      display: block;
+      margin: 0 auto 12px;
+    }
+    .diff-demo {
+      text-align: left;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(8, 11, 18, 0.72);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .diff-line { margin-top: 8px; padding: 8px 10px; border-radius: 10px; }
+    .diff-red { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .diff-amber { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .diff-cyan { background: rgba(0, 240, 255, 0.10); border: 1px solid rgba(0, 240, 255, 0.35); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-head { margin-bottom: 28px; }
+    .section-head h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-head p { color: var(--muted); margin-top: 6px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+    .glass-card {
+      background: rgba(17, 23, 38, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+    .glass-card h3 {
+      margin-top: 12px;
+      font-size: 1.25rem;
+      font-weight: 750;
+    }
+    .glass-card p, .glass-card li {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .glass-card ul {
+      margin-top: 12px;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+    }
+
+    /* Screenshots */
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    .shot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      text-align: center;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .shot-card:hover {
+      border-color: rgba(0, 240, 255, 0.45);
+      transform: translateY(-3px);
+    }
+    .shot-card img {
+      width: 100%;
+      max-width: 270px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: block;
+      margin: 0 auto 12px;
+    }
+    .shot-card strong { display: block; font-size: 0.98rem; }
+    .shot-card span { font-size: 0.84rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; padding-top: 44px; }
+      .grid-2, .grid-3, .shot-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>SpeakMaster <span style="color: var(--cyan);">AI</span></span>
+      </div>
+      <nav class="nav-links">
+        <a href="#personas">Personas</a>
+        <a href="#screenshots">App Preview</a>
+        <a href="#architecture">Voice Engine</a>
+        <a href="#downloads">Downloads</a>
+        <a href="https://github.com/Syed-centem/SpeakMasterAI" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <a class="btn btn-cyan" style="padding: 9px 16px; font-size: 0.85rem;" href="#downloads">Download App</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <span class="pill">Kotlin Multiplatform • Android &amp; Windows Desktop</span>
+        <h1>Speak Fluent English &amp; Ace <span class="gradient-text">Java / SDE Interviews</span> in Real Time.</h1>
+        <p>
+          SpeakMaster AI pairs a sub-500ms Gemini 2.5 Live audio-to-audio voice pipeline with Deepgram Nova-3 pronunciation telemetry, an exact-time automatic call scheduler, and 569+ spoken phrases—all from a single shared KMP codebase.
+        </p>
+        <div class="hero-actions" id="downloads">
+          <a class="btn btn-cyan" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v1.0.0/SpeakMasterAI-android-debug.apk">
+            Download Android APK
+          </a>
+          <a class="btn btn-violet" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v1.0.0/SpeakMasterAI-windows-1.0.0.msi">
+            Download Windows Installer (.msi)
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/Syed-centem/SpeakMasterAI" target="_blank" rel="noopener">
+            View Source on GitHub
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <strong>569+</strong>
+            <span>Curated Spoken Phrases</span>
+          </div>
+          <div class="stat">
+            <strong>1.5s VAD</strong>
+            <span>Never Cuts You Off</span>
+          </div>
+          <div class="stat">
+            <strong>6 Tracks</strong>
+            <span>Java Full Stack &amp; SDE Prep</span>
+          </div>
+          <div class="stat">
+            <strong>Exact Alarm</strong>
+            <span>Auto-Ring &amp; Hands-Free</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="orb-card">
+        <canvas id="orbCanvas" width="480" height="480"></canvas>
+        <span class="pill pill-emerald">Midnight Aurora Studio • Live Neural Orb</span>
+        <div class="diff-demo">
+          <strong style="color: var(--cyan); font-size: 0.82rem;">LIVE FLUENCY &amp; GRAMMAR DIFF PREVIEW</strong>
+          <div class="diff-line diff-red">
+            <strong style="color: var(--coral);">Grammar Fix:</strong> "I have deployed yesterday" &rarr; <strong>"I deployed yesterday"</strong>
+          </div>
+          <div class="diff-line diff-amber">
+            <strong style="color: var(--amber);">Filler Removed:</strong> "like very fast" &rarr; <strong>"remarkably fast"</strong>
+          </div>
+          <div class="diff-line diff-cyan">
+            <strong style="color: var(--cyan);">Phonetic Coach:</strong> Architecture &rarr; <strong>AR-ki-tek-chur</strong> (0.75x / 1.0x)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual Personas -->
+    <section id="personas">
+      <div class="section-head">
+        <h2>Two Elite Human Voice Personas</h2>
+        <p>Switch seamlessly between everyday global English mastery and high-stakes engineering interviews.</p>
+      </div>
+      <div class="grid-2">
+        <div class="glass-card" style="border-color: rgba(0, 240, 255, 0.35);">
+          <span class="pill">Persona 1 • English Fluency</span>
+          <h3>Prof. Evelyn Vance — Senior English Coach</h3>
+          <p>Warm, patient mentor who responds naturally to your meaning first, then coaches grammar, vocabulary, fillers, and syllable stress.</p>
+          <ul>
+            <li><strong>Gentle Human Correction Flow</strong> every single turn</li>
+            <li><strong>Phonetic Syllable Coach</strong> with 0.75x Slow vs. 1.0x Normal audio &amp; Speak &amp; Score (0–100%)</li>
+            <li><strong>569+ High-Frequency Phrases</strong> across 7 real-world categories</li>
+            <li><strong>Topic of the Day</strong>, Shadowing Mode, and 5 Roleplay Scenarios</li>
+          </ul>
+        </div>
+        <div class="glass-card" style="border-color: rgba(139, 92, 246, 0.42);">
+          <span class="pill pill-violet">Persona 2 • SDE &amp; Java Full Stack</span>
+          <h3>Alex Mercer — Principal SDE &amp; Hiring Manager</h3>
+          <p>Listens patiently to your full technical answer, evaluates architecture and edge cases, and speaks back the exact 10/10 model answer aloud.</p>
+          <ul>
+            <li><strong>6 Technical Tracks:</strong> Core Java &amp; JVM, Spring Boot &amp; Microservices, SQL/Indexing, React &amp; Web, DSA &amp; System Design, STAR Behavioral</li>
+            <li><strong>4-Part Evaluation:</strong> What You Nailed, Missing/Incorrect, Communication Polish, and Spoken 10/10 Model Answer</li>
+            <li><strong>Saved Vault &amp; Weak-Area Revision</strong> backed offline by SQLDelight</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Screenshots -->
+    <section id="screenshots">
+      <div class="section-head">
+        <h2>Real Android APK Screenshots</h2>
+        <p>Rendered directly from the shared Compose Multiplatform UI running the Midnight Aurora Studio design system.</p>
+      </div>
+      <div class="shot-grid">
+        <div class="shot-card">
+          <img src="screenshots/01-live-studio.png" alt="Live Studio Home Screen" loading="lazy" />
+          <strong>Live Studio (Home)</strong>
+          <span>Quick-start personas, next call countdown &amp; daily phrase</span>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/02-live-call.png" alt="Live Call Screen with Neural Waveform Orb" loading="lazy" />
+          <strong>Live Call &amp; Diff Card</strong>
+          <span>60fps reactive orb, 0.75x–1.25x speed &amp; color-coded fixes</span>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/03-english-academy.png" alt="English Fluency Academy Screen" loading="lazy" />
+          <strong>English Fluency Academy</strong>
+          <span>569 phrases, pronunciation lab, shadowing &amp; roleplay</span>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/04-tech-interview.png" alt="Java Full Stack and SDE Interview Prep Screen" loading="lazy" />
+          <strong>Tech Interview Prep</strong>
+          <span>Java/Spring/SQL/DSA tracks with spoken 10/10 answers</span>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/05-progress-schedule.png" alt="Progress Analytics and Call Scheduler Screen" loading="lazy" />
+          <strong>Progress &amp; Auto-Call Scheduler</strong>
+          <span>Exact-time routines, fluency metrics &amp; mistake notebook</span>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/06-api-setup.png" alt="Encrypted API Setup and Connection Test Screen" loading="lazy" />
+          <strong>Encrypted BYOK API Setup</strong>
+          <span>Gemini Live, Deepgram Nova-3 &amp; ElevenLabs live verification</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture">
+      <div class="section-head">
+        <h2>Production Cross-Platform Architecture</h2>
+        <p>Built cleanly in Kotlin Multiplatform (`commonMain`, `androidMain`, `desktopMain`) with zero stubs.</p>
+      </div>
+      <div class="grid-3">
+        <div class="glass-card">
+          <span class="pill">Voice Pipeline</span>
+          <h3>Dual AI Engine</h3>
+          <p>Ktor OkHttp WebSocket streams 16kHz PCM to Gemini 2.5 Live with barge-in support, paired with Deepgram Nova-3 + Gemini JSON Diff + ElevenLabs/Aura TTS.</p>
+        </div>
+        <div class="glass-card">
+          <span class="pill pill-violet">Zero-Fail Scheduler</span>
+          <h3>Exact-Time Auto Calls</h3>
+          <p>Android uses <code>AlarmManager.setAlarmClock()</code> + <code>BOOT_COMPLETED</code> + lock-screen <code>IncomingCallActivity</code>; Windows runs a persistent System Tray daemon.</p>
+        </div>
+        <div class="glass-card">
+          <span class="pill pill-emerald">Security &amp; Offline</span>
+          <h3>Encrypted BYOK + SQLDelight</h3>
+          <p>API keys stay encrypted via Android <code>EncryptedSharedPreferences</code> and Windows AES-256-GCM local storage while curriculum &amp; analytics run 100% offline.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      SpeakMaster AI • Built with Kotlin Multiplatform &amp; Compose Multiplatform •
+      <a href="https://github.com/Syed-centem/SpeakMasterAI" style="color: var(--cyan);">github.com/Syed-centem/SpeakMasterAI</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("orbCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let t = 0;
+      function draw() {
+        const w = canvas.width, h = canvas.height;
+        const cx = w / 2, cy = h / 2;
+        ctx.clearRect(0, 0, w, h);
+
+        const halo = ctx.createRadialGradient(cx, cy, 20, cx, cy, 210);
+        halo.addColorStop(0, "rgba(0, 240, 255, 0.36)");
+        halo.addColorStop(0.5, "rgba(139, 92, 246, 0.14)");
+        halo.addColorStop(1, "rgba(8, 11, 18, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 210, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let ring = 0; ring < 3; ring++) {
+          ctx.beginPath();
+          const baseR = 96 + ring * 22;
+          const amp = 14 + Math.sin(t * 2.1 + ring) * 6;
+          for (let i = 0; i <= 90; i++) {
+            const a = (i / 90) * Math.PI * 2;
+            const wave = Math.sin(a * (3 + ring) + t * (ring % 2 === 0 ? 1.8 : -2.2)) * 0.6 +
+                         Math.cos(a * 5 - t * 2.5) * 0.4;
+            const r = baseR + wave * amp;
+            const x = cx + Math.cos(a) * r;
+            const y = cy + Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = ring === 0 ? "#00F0FF" : ring === 1 ? "#8B5CF6" : "#10B981";
+          ctx.globalAlpha = 0.82 - ring * 0.22;
+          ctx.lineWidth = 4 - ring;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, 74);
+        core.addColorStop(0, "rgba(255,255,255,0.92)");
+        core.addColorStop(0.45, "rgba(0,240,255,0.75)");
+        core.addColorStop(1, "rgba(139,92,246,0)");
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 74, 0, Math.PI * 2);
+        ctx.fill();
+
+        t += 0.022;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>
