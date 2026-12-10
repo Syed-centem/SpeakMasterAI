@@ -22,17 +22,17 @@ object NextCallCalculator {
      * Bit 0 = Monday, ..., Bit 6 = Sunday.
      */
     fun isDayEnabled(daysMask: Int, dayOfWeek: DayOfWeek): Boolean {
-        val bit = dayOfWeek.isoDayNumber - 1 // Mon=0 .. Sun=6
+        val bit = dayOfWeek.isoDayNumber - 1
         return (daysMask and (1 shl bit)) != 0
     }
 
     fun nextTriggerEpochMillis(
         schedule: CallSchedule,
-        now: Instant = Clock.System.now(),
+        nowMs: Long = Clock.System.now().toEpochMilliseconds(),
         timeZone: TimeZone = TimeZone.currentSystemDefault()
     ): Long? {
         if (!schedule.enabled || schedule.daysMask == 0) return null
-        val localNow = now.toLocalDateTime(timeZone)
+        val localNow = Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(timeZone)
         val today = localNow.date
 
         for (dayOffset in 0..7) {
@@ -47,9 +47,9 @@ object NextCallCalculator {
                 second = 0,
                 nanosecond = 0
             )
-            val candidateInstant = candidateLocal.toInstant(timeZone)
-            if (candidateInstant > now) {
-                return candidateInstant.toEpochMilliseconds()
+            val candidateMs = candidateLocal.toInstant(timeZone).toEpochMilliseconds()
+            if (candidateMs > nowMs) {
+                return candidateMs
             }
         }
         return null
@@ -83,12 +83,12 @@ object NextCallCalculator {
 
     fun findNextUpcoming(
         schedules: List<CallSchedule>,
-        now: Instant = Clock.System.now()
+        nowMs: Long = Clock.System.now().toEpochMilliseconds()
     ): Pair<CallSchedule, Long>? {
         return schedules
             .asSequence()
             .filter { it.enabled }
-            .mapNotNull { s -> nextTriggerEpochMillis(s, now)?.let { s to it } }
+            .mapNotNull { s -> nextTriggerEpochMillis(s, nowMs)?.let { s to it } }
             .minByOrNull { it.second }
     }
 }

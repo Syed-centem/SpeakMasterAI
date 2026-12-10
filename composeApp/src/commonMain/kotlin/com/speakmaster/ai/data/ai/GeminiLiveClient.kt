@@ -1,6 +1,8 @@
 package com.speakmaster.ai.data.ai
 
 import com.speakmaster.ai.data.audio.PcmUtils
+import com.speakmaster.ai.domain.model.GeminiLiveModel
+import com.speakmaster.ai.domain.model.ThinkingLevel
 import io.ktor.client.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.websocket.*
@@ -14,7 +16,7 @@ class GeminiLiveClient(
     private val json = Json { ignoreUnknownKeys = true }
 
     sealed class LiveEvent {
-        data object Connected : LiveEvent()
+        data class Connected(val modelId: String, val thinkingLevel: ThinkingLevel) : LiveEvent()
         data class AudioOutput24k(val pcmBytes: ByteArray) : LiveEvent()
         data class InputTranscript(val text: String) : LiveEvent()
         data class OutputTranscript(val text: String) : LiveEvent()
@@ -32,12 +34,16 @@ class GeminiLiveClient(
 
     private var sessionJob: Job? = null
     private var activeSession: DefaultClientWebSocketSession? = null
+    private var currentModelId: String = GeminiLiveModel.GEMINI_4_LIVE.modelId
+    private var currentThinkingLevel: ThinkingLevel = ThinkingLevel.LOW
 
     suspend fun connect(
         apiKey: String,
         systemInstruction: String,
         voiceName: String = "Aoede",
-        modelId: String = "models/gemini-2.5-flash",
+        primaryModelId: String = GeminiLiveModel.GEMINI_4_LIVE.modelId,
+        fallbackModelId: String = GeminiLiveModel.GEMINI_3_8_LIVE.modelId,
+        thinkingLevel: ThinkingLevel = ThinkingLevel.LOW,
         scope: CoroutineScope
     ) {
         disconnect()
@@ -46,62 +52,100 @@ class GeminiLiveClient(
             return
         }
 
-        val wsUrl =
-            "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${apiKey.trim()}"
+        val candidateModels = listOf(
+            primaryModelId,
+            fallbackModelId,
+            GeminiLiveModel.GEMINI_2_5_FLASH.modelId
+        ).distinct()
 
         sessionJob = scope.launch(Dispatchers.IO) {
-            try {
-                httpClient.webSocket(urlString = wsUrl) {
-                    activeSession = this
-                    val setupJson = buildJsonObject {
-                        put("setup", buildJsonObject {
-                            put("model", modelId)
-                            put("generationConfig", buildJsonObject {
-                                put("responseModalities", buildJsonArray { add("AUDIO") })
-                                put("speechConfig", buildJsonObject {
-                                    put("voiceConfig", buildJsonObject {
-                                        put("prebuiltVoiceConfig", buildJsonObject {
-                                            put("voiceName", voiceName)
-                                        })
-                                    })
-                                })
-                            })
-                            put("inputAudioTranscription", buildJsonObject {})
-                            put("outputAudioTranscription", buildJsonObject {})
-                            put("systemInstruction", buildJsonObject {
-                                put("parts", buildJsonArray {
-                                    add(buildJsonObject { put("text", systemInstruction) })
-                                })
-                            })
-                        })
-                    }.toString()
+            var lastError: String? = null
+            for (modelId in candidateModels) {
+                if (!isActive) break
+                currentModelId = modelId
+                currentThinkingLevel = thinkingLevel
+                var setupAcked = false
+                val wsUrl =
+                    "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${apiKey.trim()}"
 
-                    send(Frame.Text(setupJson))
+                try {
+                    httpClient.webSocket(urlString = wsUrl) {
+                        activeSession = this
+                        val setupJson = buildSetupJson(
+                            modelId = modelId,
+                            voiceName = voiceName,
+                            thinkingLevel = thinkingLevel,
+                            systemInstruction = systemInstruction
+                        )
+                        send(Frame.Text(setupJson))
 
-                    for (frame in incoming) {
-                        if (frame is Frame.Text) {
-                            handleServerMessage(frame.readText())
+                        for (frame in incoming) {
+                            if (frame is Frame.Text) {
+                                val text = frame.readText()
+                                if (text.contains("setupComplete")) {
+                                    setupAcked = true
+                                }
+                                handleServerMessage(text)
+                            }
                         }
                     }
+                    if (setupAcked) break
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    lastError = "${modelId.substringAfterLast("/")}: ${e.message ?: "connection closed"}"
+                    activeSession = null
+                    _isConnected.value = false
+                    if (setupAcked) break
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _events.emit(LiveEvent.Error(e.message ?: "Gemini Live WebSocket connection failed"))
-            } finally {
-                activeSession = null
-                _isConnected.value = false
-                _events.emit(LiveEvent.Disconnected)
             }
+
+            if (!_isConnected.value && lastError != null) {
+                _events.emit(LiveEvent.Error(lastError))
+            }
+            activeSession = null
+            _isConnected.value = false
+            _events.emit(LiveEvent.Disconnected)
         }
     }
+
+    private fun buildSetupJson(
+        modelId: String,
+        voiceName: String,
+        thinkingLevel: ThinkingLevel,
+        systemInstruction: String
+    ): String = buildJsonObject {
+        put("setup", buildJsonObject {
+            put("model", modelId)
+            put("generationConfig", buildJsonObject {
+                put("responseModalities", buildJsonArray { add("AUDIO") })
+                put("thinkingConfig", buildJsonObject {
+                    put("thinkingLevel", thinkingLevel.apiValue)
+                })
+                put("speechConfig", buildJsonObject {
+                    put("voiceConfig", buildJsonObject {
+                        put("prebuiltVoiceConfig", buildJsonObject {
+                            put("voiceName", voiceName)
+                        })
+                    })
+                })
+            })
+            put("inputAudioTranscription", buildJsonObject {})
+            put("outputAudioTranscription", buildJsonObject {})
+            put("systemInstruction", buildJsonObject {
+                put("parts", buildJsonArray {
+                    add(buildJsonObject { put("text", systemInstruction) })
+                })
+            })
+        })
+    }.toString()
 
     private suspend fun handleServerMessage(raw: String) {
         val root = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return
 
         if (root.containsKey("setupComplete")) {
             _isConnected.value = true
-            _events.emit(LiveEvent.Connected)
+            _events.emit(LiveEvent.Connected(currentModelId, currentThinkingLevel))
             return
         }
 
@@ -175,41 +219,44 @@ class GeminiLiveClient(
         runCatching { session.send(Frame.Text(payload)) }
     }
 
-    suspend fun testHandshake(apiKey: String, voiceName: String = "Aoede"): Boolean {
+    suspend fun testHandshake(
+        apiKey: String,
+        voiceName: String = "Aoede",
+        primaryModelId: String = GeminiLiveModel.GEMINI_4_LIVE.modelId,
+        fallbackModelId: String = GeminiLiveModel.GEMINI_3_8_LIVE.modelId
+    ): Boolean {
         if (apiKey.isBlank()) return false
         val wsUrl =
             "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${apiKey.trim()}"
-        return runCatching {
-            withTimeout(8_000L) {
-                var ok = false
-                httpClient.webSocket(urlString = wsUrl) {
-                    val setup = buildJsonObject {
-                        put("setup", buildJsonObject {
-                            put("model", "models/gemini-2.5-flash")
-                            put("generationConfig", buildJsonObject {
-                                put("responseModalities", buildJsonArray { add("AUDIO") })
-                                put("speechConfig", buildJsonObject {
-                                    put("voiceConfig", buildJsonObject {
-                                        put("prebuiltVoiceConfig", buildJsonObject {
-                                            put("voiceName", voiceName)
-                                        })
-                                    })
-                                })
-                            })
-                        })
-                    }.toString()
-                    send(Frame.Text(setup))
-                    for (frame in incoming) {
-                        if (frame is Frame.Text && frame.readText().contains("setupComplete")) {
-                            ok = true
-                            break
+        for (modelId in listOf(primaryModelId, fallbackModelId, GeminiLiveModel.GEMINI_2_5_FLASH.modelId).distinct()) {
+            val ok = runCatching {
+                withTimeout(7_000L) {
+                    var ack = false
+                    httpClient.webSocket(urlString = wsUrl) {
+                        send(
+                            Frame.Text(
+                                buildSetupJson(
+                                    modelId = modelId,
+                                    voiceName = voiceName,
+                                    thinkingLevel = ThinkingLevel.LOW,
+                                    systemInstruction = "Respond warmly."
+                                )
+                            )
+                        )
+                        for (frame in incoming) {
+                            if (frame is Frame.Text && frame.readText().contains("setupComplete")) {
+                                ack = true
+                                break
+                            }
                         }
+                        close()
                     }
-                    close()
+                    ack
                 }
-                ok
-            }
-        }.getOrDefault(false)
+            }.getOrDefault(false)
+            if (ok) return true
+        }
+        return false
     }
 
     fun disconnect() {

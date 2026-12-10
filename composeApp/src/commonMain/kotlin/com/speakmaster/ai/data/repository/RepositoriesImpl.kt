@@ -60,7 +60,7 @@ class SpeakMasterRepositoryImpl(
         } ?: UserProfile()
     }
 
-    override suspend fun updateUserProfile(profile: UserProfile) = withContext(Dispatchers.IO) {
+    override suspend fun updateUserProfile(profile: UserProfile): Unit = withContext(Dispatchers.IO) {
         queries.upsertUserProfile(
             user_name = profile.userName,
             english_level = profile.englishLevel,
@@ -87,7 +87,7 @@ class SpeakMasterRepositoryImpl(
             .mapToList(Dispatchers.IO)
             .map { rows -> rows.map { it.toDomain() } }
 
-    override suspend fun markPhrasePracticed(id: Long, mastered: Boolean) = withContext(Dispatchers.IO) {
+    override suspend fun markPhrasePracticed(id: Long, mastered: Boolean): Unit = withContext(Dispatchers.IO) {
         queries.updatePhraseMastery(
             mastered = if (mastered) 1L else 0L,
             last_practiced_at = Clock.System.now().toEpochMilliseconds(),
@@ -116,7 +116,7 @@ class SpeakMasterRepositoryImpl(
                 }
             }
 
-    override suspend fun logMistake(entry: MistakeEntry) = withContext(Dispatchers.IO) {
+    override suspend fun logMistake(entry: MistakeEntry): Unit = withContext(Dispatchers.IO) {
         queries.insertMistake(
             session_id = entry.sessionId,
             user_utterance = entry.userUtterance,
@@ -130,7 +130,7 @@ class SpeakMasterRepositoryImpl(
         )
     }
 
-    override suspend fun setMistakeReviewed(id: Long, reviewed: Boolean) = withContext(Dispatchers.IO) {
+    override suspend fun setMistakeReviewed(id: Long, reviewed: Boolean): Unit = withContext(Dispatchers.IO) {
         queries.markMistakeReviewed(reviewed = if (reviewed) 1L else 0L, id = id)
     }
 
@@ -146,7 +146,7 @@ class SpeakMasterRepositoryImpl(
             .mapToList(Dispatchers.IO)
             .map { rows -> rows.map { it.toDomain() } }
 
-    override suspend fun recordInterviewScore(questionId: Long, score: Int) = withContext(Dispatchers.IO) {
+    override suspend fun recordInterviewScore(questionId: Long, score: Int): Unit = withContext(Dispatchers.IO) {
         queries.updateInterviewQuestionScore(
             value = score.toLong(),
             last_practiced_at = Clock.System.now().toEpochMilliseconds(),
@@ -154,7 +154,7 @@ class SpeakMasterRepositoryImpl(
         )
     }
 
-    override suspend fun toggleQuestionVault(questionId: Long, saved: Boolean) = withContext(Dispatchers.IO) {
+    override suspend fun toggleQuestionVault(questionId: Long, saved: Boolean): Unit = withContext(Dispatchers.IO) {
         queries.toggleInterviewVault(
             is_saved_to_vault = if (saved) 1L else 0L,
             id = questionId
@@ -205,11 +205,11 @@ class SpeakMasterRepositoryImpl(
         }
     }
 
-    override suspend fun deleteSchedule(id: Long) = withContext(Dispatchers.IO) {
+    override suspend fun deleteSchedule(id: Long): Unit = withContext(Dispatchers.IO) {
         queries.deleteSchedule(id)
     }
 
-    override suspend fun markScheduleTriggered(id: Long, timestampMs: Long) = withContext(Dispatchers.IO) {
+    override suspend fun markScheduleTriggered(id: Long, timestampMs: Long): Unit = withContext(Dispatchers.IO) {
         queries.updateScheduleTriggered(last_triggered_at = timestampMs, id = id)
     }
 
@@ -234,7 +234,7 @@ class SpeakMasterRepositoryImpl(
                 }
             }
 
-    override suspend fun saveSession(record: SessionRecord) = withContext(Dispatchers.IO) {
+    override suspend fun saveSession(record: SessionRecord): Unit = withContext(Dispatchers.IO) {
         queries.insertSession(
             persona_mode = record.personaMode.name,
             topic = record.topic,
@@ -268,7 +268,7 @@ class SpeakMasterRepositoryImpl(
                 }
             }
 
-    override suspend fun saveDailyKnowledge(item: DailyKnowledgeItem) = withContext(Dispatchers.IO) {
+    override suspend fun saveDailyKnowledge(item: DailyKnowledgeItem): Unit = withContext(Dispatchers.IO) {
         queries.insertDailyKnowledge(
             date_key = item.dateKey,
             category = item.category,
@@ -280,7 +280,7 @@ class SpeakMasterRepositoryImpl(
         )
     }
 
-    override suspend fun markDailyKnowledgeCompleted(id: Long, completed: Boolean) = withContext(Dispatchers.IO) {
+    override suspend fun markDailyKnowledgeCompleted(id: Long, completed: Boolean): Unit = withContext(Dispatchers.IO) {
         queries.markDailyKnowledgeCompleted(completed = if (completed) 1L else 0L, id = id)
     }
 

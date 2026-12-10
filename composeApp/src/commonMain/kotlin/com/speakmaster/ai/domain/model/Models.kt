@@ -235,13 +235,29 @@ data class FluencyRoadmapStage(
     val description: String
 )
 
+enum class GeminiLiveModel(val modelId: String, val label: String) {
+    GEMINI_4_LIVE("models/gemini-4-live", "Gemini 4 Live"),
+    GEMINI_3_8_LIVE("models/gemini-3.8-live", "Gemini 3.8 Live"),
+    GEMINI_2_5_FLASH("models/gemini-2.5-flash", "Gemini 2.5 Flash")
+}
+
+enum class ThinkingLevel(val apiValue: String, val label: String) {
+    LOW("LOW", "Low (Fast Chat)"),
+    MEDIUM("MEDIUM", "Medium (Coaching)"),
+    HIGH("HIGH", "High (SDE Deep Eval)")
+}
+
 data class ApiKeysConfig(
     val geminiApiKey: String = "",
     val deepgramApiKey: String = "",
     val elevenLabsApiKey: String = "",
-    val elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM", // Rachel / natural warm coach
+    val elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM",
     val geminiVoiceName: String = "Aoede",
-    val preferDeepgramAuraTts: Boolean = false
+    val preferDeepgramAuraTts: Boolean = false,
+    val liveModelId: String = GeminiLiveModel.GEMINI_4_LIVE.modelId,
+    val fallbackLiveModelId: String = GeminiLiveModel.GEMINI_3_8_LIVE.modelId,
+    val englishThinkingLevel: ThinkingLevel = ThinkingLevel.LOW,
+    val interviewThinkingLevel: ThinkingLevel = ThinkingLevel.HIGH
 )
 
 data class ConnectionTestResult(

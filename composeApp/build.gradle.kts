@@ -11,6 +11,10 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
@@ -27,12 +31,12 @@ kotlin {
         val desktopMain by getting
 
         commonMain.dependencies {
-            implementation(compose.runtime)
-            implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.ui)
-            implementation(compose.materialIconsExtended)
-            implementation(compose.components.resources)
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.components.resources)
 
             implementation(libs.jetbrains.lifecycle.viewmodel)
             implementation(libs.jetbrains.lifecycle.runtime.compose)
@@ -76,14 +80,14 @@ kotlin {
 
 android {
     namespace = "com.speakmaster.ai"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.speakmaster.ai"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
     }
 
     packaging {
@@ -116,11 +120,12 @@ sqldelight {
 compose.desktop {
     application {
         mainClass = "com.speakmaster.ai.MainKt"
+        jvmArgs("-XX:+UseG1GC", "-Xms128m", "-Xmx768m")
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "SpeakMasterAI"
-            packageVersion = "1.0.0"
+            packageVersion = "2.0.0"
             description = "SpeakMaster AI — Senior English Fluency Coach & Java/SDE Mock Interviewer"
             vendor = "SpeakMaster AI"
 

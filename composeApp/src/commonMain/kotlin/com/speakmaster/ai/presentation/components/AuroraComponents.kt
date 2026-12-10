@@ -1,23 +1,27 @@
 package com.speakmaster.ai.presentation.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -31,6 +35,7 @@ import com.speakmaster.ai.domain.model.DiffSeverity
 import com.speakmaster.ai.domain.model.InterviewTurnEvaluation
 import com.speakmaster.ai.domain.model.TeacherTurnEvaluation
 import com.speakmaster.ai.presentation.theme.AuroraColors
+import com.speakmaster.ai.presentation.theme.AuroraMotion
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -40,18 +45,83 @@ fun AuroraGlassCard(
     modifier: Modifier = Modifier,
     borderColor: Color = AuroraColors.BorderSubtle,
     containerColor: Color = AuroraColors.GlassCard.copy(alpha = 0.92f),
-    cornerRadius: Dp = 20.dp,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
+    cornerRadius: Dp = 24.dp,
+    contentPadding: PaddingValues = PaddingValues(18.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val specularBrush = Brush.verticalGradient(
+        listOf(
+            Color.White.copy(alpha = 0.14f),
+            borderColor.copy(alpha = 0.65f),
+            borderColor.copy(alpha = 0.25f)
+        )
+    )
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(cornerRadius))
-            .background(containerColor)
-            .border(1.dp, borderColor, RoundedCornerShape(cornerRadius))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        containerColor.copy(alpha = 0.96f),
+                        containerColor.copy(alpha = 0.88f)
+                    )
+                )
+            )
+            .border(1.dp, specularBrush, RoundedCornerShape(cornerRadius))
+            .animateContentSize(animationSpec = AuroraMotion.sizeExpandSpring)
             .padding(contentPadding),
         content = content
     )
+}
+
+@Composable
+fun AnimatedFluencyRing(
+    score: Float,
+    label: String,
+    accentColor: Color,
+    size: Dp = 92.dp,
+    modifier: Modifier = Modifier
+) {
+    val animatedScore by animateFloatAsState(
+        targetValue = score.coerceIn(0f, 100f),
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 220f)
+    )
+
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
+            Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
+                val strokeWidth = 7.dp.toPx()
+                val arcSize = Size(this.size.width, this.size.height)
+                drawArc(
+                    color = AuroraColors.BorderSubtle.copy(alpha = 0.65f),
+                    startAngle = -90f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                    size = arcSize
+                )
+                drawArc(
+                    brush = Brush.sweepGradient(
+                        listOf(accentColor, AuroraColors.RoyalViolet, accentColor)
+                    ),
+                    startAngle = -90f,
+                    sweepAngle = (animatedScore / 100f) * 360f,
+                    useCenter = false,
+                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                    size = arcSize
+                )
+            }
+            Text(
+                text = "${animatedScore.toInt()}%",
+                color = AuroraColors.TextPrimary,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.5).sp
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = AuroraColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    }
 }
 
 @Composable
@@ -60,11 +130,12 @@ fun NeuralWaveformOrb(
     isAiSpeaking: Boolean,
     isUserSpeaking: Boolean,
     isActive: Boolean,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val smoothedLevel by animateFloatAsState(
         targetValue = audioLevel.coerceIn(0f, 1f),
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f)
     )
     val inf = rememberInfiniteTransition()
     val phase by inf.animateFloat(
@@ -92,12 +163,11 @@ fun NeuralWaveformOrb(
             val baseRadius = size.minDimension * 0.31f * breath
             val amp = baseRadius * (0.08f + smoothedLevel * 0.38f)
 
-            // Outer ambient aurora halo
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        primaryGlow.copy(alpha = 0.28f + smoothedLevel * 0.25f),
-                        AuroraColors.RoyalViolet.copy(alpha = 0.10f),
+                        primaryGlow.copy(alpha = 0.32f + smoothedLevel * 0.25f),
+                        AuroraColors.RoyalViolet.copy(alpha = 0.12f),
                         Color.Transparent
                     ),
                     center = Offset(cx, cy),
@@ -107,7 +177,6 @@ fun NeuralWaveformOrb(
                 radius = size.minDimension * 0.50f
             )
 
-            // Multi-harmonic fluid neural waveform rings
             for (ring in 0 until 3) {
                 val ringPath = Path()
                 val ringOffset = ring * 1.1f
@@ -135,20 +204,19 @@ fun NeuralWaveformOrb(
                         center = Offset(cx, cy)
                     ),
                     style = Stroke(
-                        width = (3.5f - ring * 0.8f).dp.toPx(),
+                        width = (if (compact) 2.2f else 3.4f - ring * 0.8f).dp.toPx(),
                         cap = StrokeCap.Round
                     ),
-                    alpha = (0.85f - ring * 0.24f).coerceAtLeast(0.2f)
+                    alpha = (0.88f - ring * 0.24f).coerceAtLeast(0.22f)
                 )
             }
 
-            // Inner glowing core
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = 0.85f),
-                        primaryGlow.copy(alpha = 0.72f),
-                        AuroraColors.RoyalViolet.copy(alpha = 0.35f),
+                        Color.White.copy(alpha = 0.88f),
+                        primaryGlow.copy(alpha = 0.74f),
+                        AuroraColors.RoyalViolet.copy(alpha = 0.36f),
                         Color.Transparent
                     ),
                     center = Offset(cx, cy),
@@ -164,19 +232,22 @@ fun NeuralWaveformOrb(
                 imageVector = Icons.Rounded.GraphicEq,
                 contentDescription = null,
                 tint = AuroraColors.ObsidianBg,
-                modifier = Modifier.size(30.dp)
+                modifier = Modifier.size(if (compact) 20.dp else 28.dp)
             )
-            Text(
-                text = when {
-                    isUserSpeaking -> "LISTENING"
-                    isAiSpeaking -> "SPEAKING"
-                    isActive -> "READY"
-                    else -> "STANDBY"
-                },
-                color = AuroraColors.ObsidianBg,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
+            if (!compact) {
+                Text(
+                    text = when {
+                        isUserSpeaking -> "LISTENING"
+                        isAiSpeaking -> "SPEAKING"
+                        isActive -> "READY"
+                        else -> "STANDBY"
+                    },
+                    color = AuroraColors.ObsidianBg,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.6.sp
+                )
+            }
         }
     }
 }
@@ -186,22 +257,38 @@ fun LiveDiffCard(
     eval: TeacherTurnEvaluation,
     onPlaySlow: (String) -> Unit,
     onPlayNormal: (String) -> Unit,
+    initiallyExpanded: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    var expanded by remember { mutableStateOf(initiallyExpanded) }
+
     AuroraGlassCard(
         modifier = modifier.fillMaxWidth(),
-        borderColor = AuroraColors.ElectricCyan.copy(alpha = 0.35f),
-        containerColor = Color(0xFF0E1525)
+        borderColor = AuroraColors.ElectricCyan.copy(alpha = 0.40f),
+        containerColor = Color(0xFF0E1526).copy(alpha = 0.94f)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.AutoAwesome, null, tint = AuroraColors.ElectricCyan, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "Live Fluency & Grammar Diff",
-                    color = AuroraColors.TextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Rounded.AutoAwesome, null, tint = AuroraColors.ElectricCyan, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "Live Fluency & Grammar Diff",
+                        color = AuroraColors.TextPrimary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
+                Icon(
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = "Toggle details",
+                    tint = AuroraColors.TextSecondary
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -210,99 +297,103 @@ fun LiveDiffCard(
             }
         }
 
-        if (eval.diffHighlights.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            eval.diffHighlights.forEach { diff ->
-                val badgeColor = when (diff.severity) {
-                    DiffSeverity.GRAMMAR_FIX -> AuroraColors.CoralFix
-                    DiffSeverity.FILLER_OR_CLUNKY -> AuroraColors.AmberFiller
-                    DiffSeverity.NATIVE_UPGRADE -> AuroraColors.ElectricCyan
-                }
-                val label = when (diff.severity) {
-                    DiffSeverity.GRAMMAR_FIX -> "Grammar Fix"
-                    DiffSeverity.FILLER_OR_CLUNKY -> "Filler / Clunky"
-                    DiffSeverity.NATIVE_UPGRADE -> "Native Upgrade"
-                }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(badgeColor.copy(alpha = 0.10f))
-                        .border(1.dp, badgeColor.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
-                        .padding(10.dp)
-                ) {
-                    Text(label, color = badgeColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "\"${diff.originalFragment}\"  ->  \"${diff.replacementFragment}\"",
-                        color = AuroraColors.TextPrimary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    if (diff.note.isNotBlank()) {
-                        Spacer(Modifier.height(2.dp))
-                        Text(diff.note, color = AuroraColors.TextSecondary, fontSize = 12.sp)
+        if (expanded) {
+            if (eval.diffHighlights.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                eval.diffHighlights.forEach { diff ->
+                    val badgeColor = when (diff.severity) {
+                        DiffSeverity.GRAMMAR_FIX -> AuroraColors.CoralFix
+                        DiffSeverity.FILLER_OR_CLUNKY -> AuroraColors.AmberFiller
+                        DiffSeverity.NATIVE_UPGRADE -> AuroraColors.ElectricCyan
+                    }
+                    val label = when (diff.severity) {
+                        DiffSeverity.GRAMMAR_FIX -> "Grammar Fix"
+                        DiffSeverity.FILLER_OR_CLUNKY -> "Filler / Clunky"
+                        DiffSeverity.NATIVE_UPGRADE -> "Native Upgrade"
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(badgeColor.copy(alpha = 0.10f))
+                            .border(1.dp, badgeColor.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                            .padding(12.dp)
+                    ) {
+                        Text(label, color = badgeColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "\"${diff.originalFragment}\"  ->  \"${diff.replacementFragment}\"",
+                            color = AuroraColors.TextPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        if (diff.note.isNotBlank()) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(diff.note, color = AuroraColors.TextSecondary, fontSize = 12.sp)
+                        }
                     }
                 }
             }
-        }
 
-        if (eval.correctedSentence.isNotBlank()) {
-            Spacer(Modifier.height(10.dp))
-            Text("Natural Way to Say It:", color = AuroraColors.EmeraldMastery, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(4.dp))
-            Text("\"${eval.correctedSentence}\"", color = AuroraColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            if (eval.grammarRule.isNotBlank()) {
+            if (eval.correctedSentence.isNotBlank()) {
+                Spacer(Modifier.height(12.dp))
+                Text("Natural Way to Say It:", color = AuroraColors.EmeraldMastery, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                Text(eval.grammarRule, color = AuroraColors.TextSecondary, fontSize = 12.sp)
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { onPlaySlow(eval.correctedSentence) },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Icon(Icons.Rounded.VolumeUp, null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Hear Slow (0.75x)", fontSize = 12.sp)
+                Text("\"${eval.correctedSentence}\"", color = AuroraColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                if (eval.grammarRule.isNotBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(eval.grammarRule, color = AuroraColors.TextSecondary, fontSize = 12.sp)
                 }
-                OutlinedButton(
-                    onClick = { onPlayNormal(eval.correctedSentence) },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text("Normal (1.0x)", fontSize = 12.sp)
-                }
-            }
-        }
-
-        if (eval.fillerWordsDetected.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Filler words spotted: ${eval.fillerWordsDetected.joinToString(", ")}",
-                color = AuroraColors.AmberFiller,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-
-        if (eval.phoneticBreakdowns.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            Text("Phonetic Syllable Coach:", color = AuroraColors.ElectricCyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            eval.phoneticBreakdowns.forEach { pb ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("${pb.word}  ->  ${pb.syllables}", color = AuroraColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text(pb.stressTip, color = AuroraColors.TextSecondary, fontSize = 11.sp)
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { onPlaySlow(eval.correctedSentence) },
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("0.75x Slow", fontSize = 12.sp, maxLines = 1, softWrap = false)
                     }
-                    TextButton(onClick = { onPlaySlow(pb.word) }) {
-                        Text("0.75x", color = AuroraColors.ElectricCyan, fontSize = 12.sp)
+                    OutlinedButton(
+                        onClick = { onPlayNormal(eval.correctedSentence) },
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Text("1.0x Normal", fontSize = 12.sp, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+
+            if (eval.fillerWordsDetected.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Filler words spotted: ${eval.fillerWordsDetected.joinToString(", ")}",
+                    color = AuroraColors.AmberFiller,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            if (eval.phoneticBreakdowns.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Text("Phonetic Syllable Coach:", color = AuroraColors.ElectricCyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                eval.phoneticBreakdowns.forEach { pb ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${pb.word}  ->  ${pb.syllables}", color = AuroraColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(pb.stressTip, color = AuroraColors.TextSecondary, fontSize = 11.sp)
+                        }
+                        TextButton(onClick = { onPlaySlow(pb.word) }) {
+                            Text("0.75x", color = AuroraColors.ElectricCyan, fontSize = 12.sp)
+                        }
                     }
                 }
             }
@@ -315,81 +406,98 @@ fun InterviewEvaluationCard(
     eval: InterviewTurnEvaluation,
     onSpeakModelAnswer: (String) -> Unit,
     onTryAgain: () -> Unit,
+    initiallyExpanded: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    var expanded by remember { mutableStateOf(initiallyExpanded) }
+
     AuroraGlassCard(
         modifier = modifier.fillMaxWidth(),
         borderColor = AuroraColors.RoyalViolet.copy(alpha = 0.45f),
-        containerColor = Color(0xFF101528)
+        containerColor = Color(0xFF101528).copy(alpha = 0.94f)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "4-Part Senior Interview Evaluation",
-                color = AuroraColors.TextPrimary,
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "4-Part Senior Interview Evaluation",
+                    color = AuroraColors.TextPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = "Toggle evaluation",
+                    tint = AuroraColors.TextSecondary
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MetricChip("Tech ${eval.technicalScore}%", AuroraColors.RoyalViolet)
                 MetricChip("Comm ${eval.communicationScore}%", AuroraColors.ElectricCyan)
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-        Text("1. What You Nailed", color = AuroraColors.EmeraldMastery, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-        eval.whatYouNailed.forEach { item ->
-            Text("• $item", color = AuroraColors.TextPrimary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
-        }
-
-        if (eval.whatWasMissingOrIncorrect.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text("2. What Was Missing / Incorrect", color = AuroraColors.CoralFix, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-            eval.whatWasMissingOrIncorrect.forEach { item ->
+        if (expanded) {
+            Spacer(Modifier.height(10.dp))
+            Text("1. What You Nailed", color = AuroraColors.EmeraldMastery, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            eval.whatYouNailed.forEach { item ->
                 Text("• $item", color = AuroraColors.TextPrimary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
             }
-        }
 
-        if (eval.englishCommunicationPolish.isNotBlank()) {
-            Spacer(Modifier.height(8.dp))
-            Text("3. English & Communication Polish", color = AuroraColors.AmberFiller, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-            Text(eval.englishCommunicationPolish, color = AuroraColors.TextPrimary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
-        }
-
-        if (eval.modelTenOutOfTenAnswer.isNotBlank()) {
-            Spacer(Modifier.height(10.dp))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(AuroraColors.ElectricCyan.copy(alpha = 0.08f))
-                    .border(1.dp, AuroraColors.ElectricCyan.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
-                    .padding(12.dp)
-            ) {
-                Text("4. Model 10/10 Interview Answer", color = AuroraColors.ElectricCyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Spacer(Modifier.height(4.dp))
-                Text(eval.modelTenOutOfTenAnswer, color = AuroraColors.TextPrimary, fontSize = 13.sp, lineHeight = 19.sp)
+            if (eval.whatWasMissingOrIncorrect.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = { onSpeakModelAnswer(eval.modelTenOutOfTenAnswer) },
-                        colors = ButtonDefaults.buttonColors(containerColor = AuroraColors.ElectricCyan, contentColor = AuroraColors.ObsidianBg),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Icon(Icons.Rounded.VolumeUp, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Speak 10/10 Answer", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                    OutlinedButton(
-                        onClick = onTryAgain,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Try Answering Again", fontSize = 12.sp)
+                Text("2. What Was Missing / Incorrect", color = AuroraColors.CoralFix, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                eval.whatWasMissingOrIncorrect.forEach { item ->
+                    Text("• $item", color = AuroraColors.TextPrimary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+
+            if (eval.englishCommunicationPolish.isNotBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text("3. English & Communication Polish", color = AuroraColors.AmberFiller, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(eval.englishCommunicationPolish, color = AuroraColors.TextPrimary, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+
+            if (eval.modelTenOutOfTenAnswer.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(AuroraColors.ElectricCyan.copy(alpha = 0.08f))
+                        .border(1.dp, AuroraColors.ElectricCyan.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
+                        .padding(12.dp)
+                ) {
+                    Text("4. Model 10/10 Interview Answer", color = AuroraColors.ElectricCyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(eval.modelTenOutOfTenAnswer, color = AuroraColors.TextPrimary, fontSize = 13.sp, lineHeight = 19.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { onSpeakModelAnswer(eval.modelTenOutOfTenAnswer) },
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(containerColor = AuroraColors.ElectricCyan, contentColor = AuroraColors.ObsidianBg),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Speak 10/10", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        }
+                        OutlinedButton(
+                            onClick = onTryAgain,
+                            shape = RoundedCornerShape(50),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Try Again", fontSize = 12.sp, maxLines = 1, softWrap = false)
+                        }
                     }
                 }
             }
@@ -400,9 +508,9 @@ fun InterviewEvaluationCard(
 @Composable
 fun MetricChip(label: String, color: Color) {
     Surface(
-        color = color.copy(alpha = 0.16f),
+        color = color.copy(alpha = 0.14f),
         shape = RoundedCornerShape(50),
-        modifier = Modifier.border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(50))
+        modifier = Modifier.border(1.dp, color.copy(alpha = 0.42f), RoundedCornerShape(50))
     ) {
         Text(
             text = label,

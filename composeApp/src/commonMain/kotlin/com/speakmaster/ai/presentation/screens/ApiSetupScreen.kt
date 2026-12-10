@@ -1,9 +1,9 @@
 package com.speakmaster.ai.presentation.screens
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -16,6 +16,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.speakmaster.ai.domain.model.GeminiLiveModel
+import com.speakmaster.ai.domain.model.ThinkingLevel
 import com.speakmaster.ai.presentation.components.AuroraGlassCard
 import com.speakmaster.ai.presentation.components.MetricChip
 import com.speakmaster.ai.presentation.state.ApiSetupViewModel
@@ -34,6 +36,9 @@ fun ApiSetupScreen(
     var elevenVoice by remember(ui.config.elevenLabsVoiceId) { mutableStateOf(ui.config.elevenLabsVoiceId) }
     var geminiVoice by remember(ui.config.geminiVoiceName) { mutableStateOf(ui.config.geminiVoiceName) }
     var preferAura by remember(ui.config.preferDeepgramAuraTts) { mutableStateOf(ui.config.preferDeepgramAuraTts) }
+    var liveModelId by remember(ui.config.liveModelId) { mutableStateOf(ui.config.liveModelId) }
+    var englishThinking by remember(ui.config.englishThinkingLevel) { mutableStateOf(ui.config.englishThinkingLevel) }
+    var interviewThinking by remember(ui.config.interviewThinkingLevel) { mutableStateOf(ui.config.interviewThinkingLevel) }
 
     var userName by remember(ui.profile.userName) { mutableStateOf(ui.profile.userName) }
     var englishLevel by remember(ui.profile.englishLevel) { mutableStateOf(ui.profile.englishLevel) }
@@ -43,10 +48,23 @@ fun ApiSetupScreen(
     val voices = listOf("Aoede", "Puck", "Charon", "Kore", "Fenrir")
     val levels = listOf("Beginner", "Intermediate", "Upper-Intermediate", "Advanced")
 
+    val currentConfig = ui.config.copy(
+        geminiApiKey = geminiKey,
+        deepgramApiKey = deepgramKey,
+        elevenLabsApiKey = elevenKey,
+        elevenLabsVoiceId = elevenVoice,
+        geminiVoiceName = geminiVoice,
+        preferDeepgramAuraTts = preferAura,
+        liveModelId = liveModelId,
+        englishThinkingLevel = englishThinking,
+        interviewThinkingLevel = interviewThinking
+    )
+
     LazyColumn(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(20.dp),
+            .fillMaxWidth()
+            .imePadding(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
@@ -55,11 +73,11 @@ fun ApiSetupScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text("API Setup & Voice Connection Test", color = AuroraColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Text("Keys are encrypted locally (EncryptedSharedPreferences / AES-256-GCM)", color = AuroraColors.TextSecondary, fontSize = 12.sp)
+                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text("API Setup & Voice Connection Test", color = AuroraColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Keys encrypted locally (EncryptedSharedPreferences / AES-256-GCM)", color = AuroraColors.TextSecondary, fontSize = 12.sp)
                 }
-                IconButton(onClick = onClose) {
+                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Rounded.Close, contentDescription = "Close", tint = AuroraColors.TextPrimary)
                 }
             }
@@ -86,11 +104,8 @@ fun ApiSetupScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text("English Level", color = AuroraColors.TextSecondary, fontSize = 12.sp)
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    levels.forEach { lvl ->
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(levels) { lvl ->
                         FilterChip(
                             selected = englishLevel == lvl,
                             onClick = { englishLevel = lvl },
@@ -108,7 +123,7 @@ fun ApiSetupScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("BYOK Voice Pipeline Keys", color = AuroraColors.RoyalViolet, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("BYOK Voice Pipeline & Gemini Live", color = AuroraColors.RoyalViolet, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     TextButton(onClick = { revealKeys = !revealKeys }) {
                         Text(if (revealKeys) "Hide Keys" else "Reveal Keys", fontSize = 12.sp)
                     }
@@ -118,7 +133,7 @@ fun ApiSetupScreen(
                 OutlinedTextField(
                     value = geminiKey,
                     onValueChange = { geminiKey = it },
-                    label = { Text("Gemini API Key (Required for Live 2.5 Flash & Analysis)") },
+                    label = { Text("Gemini API Key (Required for Live 4 / 3.8 & Analysis)") },
                     visualTransformation = vis,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -151,12 +166,45 @@ fun ApiSetupScreen(
                 )
 
                 Spacer(Modifier.height(10.dp))
+                Text("Primary Live Engine (Auto-fallback to 3.8 Live)", color = AuroraColors.TextSecondary, fontSize = 12.sp)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(GeminiLiveModel.entries) { m ->
+                        FilterChip(
+                            selected = liveModelId == m.modelId,
+                            onClick = { liveModelId = m.modelId },
+                            label = { Text(m.label, fontSize = 11.sp, maxLines = 1, softWrap = false) }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Text("Thinking Level — Casual English Chat", color = AuroraColors.TextSecondary, fontSize = 12.sp)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(ThinkingLevel.entries) { lvl ->
+                        FilterChip(
+                            selected = englishThinking == lvl,
+                            onClick = { englishThinking = lvl },
+                            label = { Text(lvl.label, fontSize = 11.sp, maxLines = 1, softWrap = false) }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Text("Thinking Level — Java/SDE Interview Eval", color = AuroraColors.TextSecondary, fontSize = 12.sp)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(ThinkingLevel.entries) { lvl ->
+                        FilterChip(
+                            selected = interviewThinking == lvl,
+                            onClick = { interviewThinking = lvl },
+                            label = { Text(lvl.label, fontSize = 11.sp, maxLines = 1, softWrap = false) }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
                 Text("Gemini Live Prebuilt Voice", color = AuroraColors.TextSecondary, fontSize = 12.sp)
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    voices.forEach { v ->
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(voices) { v ->
                         FilterChip(
                             selected = geminiVoice == v,
                             onClick = { geminiVoice = v },
@@ -171,7 +219,7 @@ fun ApiSetupScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Prefer Deepgram Aura over ElevenLabs for Fallback TTS", color = AuroraColors.TextSecondary, fontSize = 12.sp)
+                    Text("Prefer Deepgram Aura over ElevenLabs TTS", color = AuroraColors.TextSecondary, fontSize = 12.sp, modifier = Modifier.weight(1f))
                     Switch(checked = preferAura, onCheckedChange = { preferAura = it })
                 }
 
@@ -180,19 +228,13 @@ fun ApiSetupScreen(
                     Button(
                         onClick = {
                             vm.saveKeysAndProfile(
-                                ui.config.copy(
-                                    geminiApiKey = geminiKey,
-                                    deepgramApiKey = deepgramKey,
-                                    elevenLabsApiKey = elevenKey,
-                                    elevenLabsVoiceId = elevenVoice,
-                                    geminiVoiceName = geminiVoice,
-                                    preferDeepgramAuraTts = preferAura
-                                ),
+                                currentConfig,
                                 userName = userName,
                                 englishLevel = englishLevel,
                                 targetRole = targetRole
                             )
                         },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = AuroraColors.ElectricCyan, contentColor = AuroraColors.ObsidianBg),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -202,22 +244,12 @@ fun ApiSetupScreen(
                     }
 
                     OutlinedButton(
-                        onClick = {
-                            vm.testConnections(
-                                ui.config.copy(
-                                    geminiApiKey = geminiKey,
-                                    deepgramApiKey = deepgramKey,
-                                    elevenLabsApiKey = elevenKey,
-                                    elevenLabsVoiceId = elevenVoice,
-                                    geminiVoiceName = geminiVoice,
-                                    preferDeepgramAuraTts = preferAura
-                                )
-                            )
-                        },
+                        onClick = { vm.testConnections(currentConfig) },
                         enabled = !ui.isTesting,
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text(if (ui.isTesting) "Testing Pipelines..." else "Test Live Connections")
+                        Text(if (ui.isTesting) "Testing..." else "Test Voice")
                     }
                 }
 
@@ -228,26 +260,34 @@ fun ApiSetupScreen(
 
                 ui.testResult?.let { res ->
                     Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        MetricChip(
-                            if (res.geminiLiveOk) "Live WS OK" else "Live WS Fail",
-                            if (res.geminiLiveOk) AuroraColors.EmeraldMastery else AuroraColors.AmberFiller
-                        )
-                        MetricChip(
-                            if (res.geminiRestOk) "Gemini 2.5 OK" else "Gemini Fail",
-                            if (res.geminiRestOk) AuroraColors.EmeraldMastery else AuroraColors.CoralFix
-                        )
-                        if (deepgramKey.isNotBlank()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        item {
                             MetricChip(
-                                if (res.deepgramOk) "Deepgram OK" else "Deepgram Fail",
-                                if (res.deepgramOk) AuroraColors.EmeraldMastery else AuroraColors.CoralFix
+                                if (res.geminiLiveOk) "Live WS OK" else "Live WS Fail",
+                                if (res.geminiLiveOk) AuroraColors.EmeraldMastery else AuroraColors.AmberFiller
                             )
                         }
-                        if (elevenKey.isNotBlank()) {
+                        item {
                             MetricChip(
-                                if (res.elevenLabsOk) "ElevenLabs OK" else "ElevenLabs Fail",
-                                if (res.elevenLabsOk) AuroraColors.EmeraldMastery else AuroraColors.CoralFix
+                                if (res.geminiRestOk) "Gemini REST OK" else "Gemini Fail",
+                                if (res.geminiRestOk) AuroraColors.EmeraldMastery else AuroraColors.CoralFix
                             )
+                        }
+                        if (deepgramKey.isNotBlank()) {
+                            item {
+                                MetricChip(
+                                    if (res.deepgramOk) "Deepgram OK" else "Deepgram Fail",
+                                    if (res.deepgramOk) AuroraColors.EmeraldMastery else AuroraColors.CoralFix
+                                )
+                            }
+                        }
+                        if (elevenKey.isNotBlank()) {
+                            item {
+                                MetricChip(
+                                    if (res.elevenLabsOk) "ElevenLabs OK" else "ElevenLabs Fail",
+                                    if (res.elevenLabsOk) AuroraColors.EmeraldMastery else AuroraColors.CoralFix
+                                )
+                            }
                         }
                     }
                     Spacer(Modifier.height(6.dp))

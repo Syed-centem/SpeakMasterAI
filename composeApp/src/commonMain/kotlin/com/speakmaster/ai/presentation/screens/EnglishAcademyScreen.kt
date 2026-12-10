@@ -1,12 +1,11 @@
 package com.speakmaster.ai.presentation.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -14,8 +13,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.speakmaster.ai.domain.model.PersonaMode
@@ -34,92 +35,115 @@ private enum class AcademySection(val title: String) {
     ROADMAP("Fluency Roadmap")
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun EnglishAcademyScreen(
     academyVm: AcademyViewModel,
     callVm: CallViewModel,
-    isWide: Boolean
+    isWide: Boolean,
+    bottomNavReserve: Dp
 ) {
     val ui by academyVm.uiState.collectAsState()
     var activeSection by remember { mutableStateOf(AcademySection.PHRASES) }
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
-    Column(
+    Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = if (isWide) 28.dp else 16.dp, vertical = 16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    "English Fluency Academy",
-                    color = AuroraColors.TextPrimary,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    "${ui.totalPhrasesCount} Phrases Loaded • ${ui.masteredCount} Mastered",
-                    color = AuroraColors.TextSecondary,
-                    fontSize = 12.sp
-                )
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            AcademySection.entries.forEach { sec ->
-                FilterChip(
-                    selected = activeSection == sec,
-                    onClick = { activeSection = sec },
-                    label = { Text(sec.title, fontSize = 12.sp) }
-                )
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        when (activeSection) {
-            AcademySection.PHRASES -> {
-                OutlinedTextField(
-                    value = ui.searchQuery,
-                    onValueChange = { academyVm.updateSearch(it) },
-                    placeholder = { Text("Search phrases, connectors, or idioms...") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp)
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FilterChip(
-                        selected = ui.selectedCategory == null,
-                        onClick = { academyVm.selectCategory(null) },
-                        label = { Text("All Categories", fontSize = 12.sp) }
-                    )
-                    PhraseCategory.entries.forEach { cat ->
-                        FilterChip(
-                            selected = ui.selectedCategory == cat,
-                            onClick = { academyVm.selectCategory(cat) },
-                            label = { Text(cat.title, fontSize = 12.sp) }
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = Color.Transparent,
+        topBar = {
+            TopAppBar(
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = AuroraColors.ObsidianBg.copy(alpha = 0.85f),
+                    scrolledContainerColor = AuroraColors.GlassCard.copy(alpha = 0.94f)
+                ),
+                title = {
+                    Column {
+                        Text(
+                            "English Fluency Academy",
+                            color = AuroraColors.TextPrimary,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "${ui.totalPhrasesCount} Phrases Loaded • ${ui.masteredCount} Mastered",
+                            color = AuroraColors.TextSecondary,
+                            fontSize = 12.sp
                         )
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+            )
+        }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().imePadding(),
+            contentPadding = PaddingValues(
+                top = innerPadding.calculateTopPadding() + 8.dp,
+                bottom = innerPadding.calculateBottomPadding() + bottomNavReserve + 96.dp,
+                start = if (isWide) 28.dp else 16.dp,
+                end = if (isWide) 28.dp else 16.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            stickyHeader(key = "academy_sticky_controls") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(AuroraColors.ObsidianBg.copy(alpha = 0.94f))
+                        .padding(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(ui.phrases, key = { it.id }) { item ->
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(AcademySection.entries) { sec ->
+                            FilterChip(
+                                selected = activeSection == sec,
+                                onClick = { activeSection = sec },
+                                label = { Text(sec.title, fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                            )
+                        }
+                    }
+
+                    if (activeSection == AcademySection.PHRASES) {
+                        OutlinedTextField(
+                            value = ui.searchQuery,
+                            onValueChange = { academyVm.updateSearch(it) },
+                            placeholder = { Text("Search 569 phrases, connectors, idioms...") },
+                            leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            item {
+                                FilterChip(
+                                    selected = ui.selectedCategory == null,
+                                    onClick = { academyVm.selectCategory(null) },
+                                    label = { Text("All Categories", fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                                )
+                            }
+                            items(PhraseCategory.entries) { cat ->
+                                FilterChip(
+                                    selected = ui.selectedCategory == cat,
+                                    onClick = { academyVm.selectCategory(cat) },
+                                    label = { Text(cat.title, fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            when (activeSection) {
+                AcademySection.PHRASES -> {
+                    items(ui.phrases, key = { "phrase_${it.id}" }) { item ->
                         AuroraGlassCard(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -127,7 +151,10 @@ fun EnglishAcademyScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 MetricChip(item.category.title, AuroraColors.ElectricCyan)
-                                IconButton(onClick = { academyVm.toggleMastered(item) }) {
+                                IconButton(
+                                    onClick = { academyVm.toggleMastered(item) },
+                                    modifier = Modifier.size(48.dp)
+                                ) {
                                     Icon(
                                         imageVector = if (item.mastered) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                                         contentDescription = "Mastered",
@@ -143,50 +170,52 @@ fun EnglishAcademyScreen(
                             Text("Nuance: ${item.nuanceNote}", color = AuroraColors.TextMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = { academyVm.speakPhraseSlow(item.exampleSentence) }) {
-                                    Text("0.75x Slow", fontSize = 11.sp)
+                                OutlinedButton(
+                                    onClick = { academyVm.speakPhraseSlow(item.exampleSentence) },
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Text("0.75x Slow", fontSize = 11.sp, maxLines = 1, softWrap = false)
                                 }
-                                OutlinedButton(onClick = { academyVm.speakPhraseNormal(item.exampleSentence) }) {
-                                    Text("1.0x Normal", fontSize = 11.sp)
+                                OutlinedButton(
+                                    onClick = { academyVm.speakPhraseNormal(item.exampleSentence) },
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Text("1.0x Normal", fontSize = 11.sp, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            AcademySection.PRONUNCIATION -> {
-                ui.pronunciationResultText?.let { feedback ->
-                    AuroraGlassCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        borderColor = AuroraColors.EmeraldMastery.copy(alpha = 0.5f)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(feedback, color = AuroraColors.TextPrimary, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                            ui.pronunciationScoreResult?.let { score ->
-                                MetricChip("$score%", AuroraColors.EmeraldMastery)
+                AcademySection.PRONUNCIATION -> {
+                    ui.pronunciationResultText?.let { feedback ->
+                        item(key = "pron_result") {
+                            AuroraGlassCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                borderColor = AuroraColors.EmeraldMastery.copy(alpha = 0.5f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(feedback, color = AuroraColors.TextPrimary, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                    ui.pronunciationScoreResult?.let { score ->
+                                        MetricChip("$score%", AuroraColors.EmeraldMastery)
+                                    }
+                                }
                             }
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
-                }
 
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(ui.pronunciationWords) { pb ->
+                    items(ui.pronunciationWords, key = { "pron_${it.word}" }) { pb ->
                         AuroraGlassCard(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                     Text(pb.word, color = AuroraColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(pb.syllables, color = AuroraColors.ElectricCyan, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 }
@@ -199,7 +228,9 @@ fun EnglishAcademyScreen(
                                     Spacer(Modifier.width(6.dp))
                                     Text(
                                         if (ui.isTestingPronunciation && ui.activeTestWord == pb.word) "Listening..." else "Speak & Score",
-                                        fontSize = 12.sp
+                                        fontSize = 12.sp,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -208,23 +239,18 @@ fun EnglishAcademyScreen(
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { academyVm.speakPhraseSlow(pb.word) }) {
-                                    Text("Hear Slow (0.75x)", fontSize = 12.sp)
+                                    Text("Hear Slow (0.75x)", fontSize = 12.sp, maxLines = 1, softWrap = false)
                                 }
                                 OutlinedButton(onClick = { academyVm.speakPhraseNormal(pb.word) }) {
-                                    Text("Hear Normal (1.0x)", fontSize = 12.sp)
+                                    Text("Hear Normal (1.0x)", fontSize = 12.sp, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            AcademySection.ROLEPLAY -> {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    item {
+                AcademySection.ROLEPLAY -> {
+                    item(key = "shadowing_hero") {
                         AuroraGlassCard(
                             modifier = Modifier.fillMaxWidth(),
                             borderColor = AuroraColors.ElectricCyan.copy(alpha = 0.4f)
@@ -250,7 +276,7 @@ fun EnglishAcademyScreen(
                         }
                     }
 
-                    items(ui.roleplays) { rp ->
+                    items(ui.roleplays, key = { "rp_${it.id}" }) { rp ->
                         AuroraGlassCard(modifier = Modifier.fillMaxWidth()) {
                             Text(rp.title, color = AuroraColors.TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(4.dp))
@@ -275,14 +301,9 @@ fun EnglishAcademyScreen(
                         }
                     }
                 }
-            }
 
-            AcademySection.ROADMAP -> {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(ui.roadmap) { stage ->
+                AcademySection.ROADMAP -> {
+                    items(ui.roadmap, key = { "stage_${it.stageNumber}" }) { stage ->
                         AuroraGlassCard(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),

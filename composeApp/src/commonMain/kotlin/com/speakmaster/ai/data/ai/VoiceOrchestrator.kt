@@ -32,6 +32,7 @@ class VoiceOrchestrator(
         val playbackSpeed: Float = 1.0f,
         val persona: PersonaMode = PersonaMode.ENGLISH_PROFESSOR,
         val subMode: SessionSubMode = SessionSubMode.FREE_CONVERSATION,
+        val thinkingLevel: ThinkingLevel = ThinkingLevel.LOW,
         val pipelineLabel: String = "Standby",
         val statusBanner: String? = null,
         val messages: List<ConversationMessage> = emptyList(),
@@ -92,15 +93,22 @@ class VoiceOrchestrator(
             repository.observeAllPhrases().first().filter { !it.mastered }.take(3)
         } else emptyList()
 
+        val thinking = if (persona == PersonaMode.ENGLISH_PROFESSOR) {
+            config.englishThinkingLevel
+        } else {
+            config.interviewThinkingLevel
+        }
+
         _state.value = State(
             isCallActive = true,
             isConnecting = true,
             persona = persona,
             subMode = subMode,
+            thinkingLevel = thinking,
             activeInterviewQuestion = interviewQuestion,
             activeRoleplay = roleplay,
             activeKnowledge = knowledge,
-            pipelineLabel = "Connecting Gemini 2.5 Live...",
+            pipelineLabel = "Connecting ${config.liveModelId.substringAfterLast("/")}...",
             messages = emptyList()
         )
 
@@ -122,6 +130,9 @@ class VoiceOrchestrator(
             apiKey = config.geminiApiKey,
             systemInstruction = systemInstruction,
             voiceName = config.geminiVoiceName,
+            primaryModelId = config.liveModelId,
+            fallbackModelId = config.fallbackLiveModelId,
+            thinkingLevel = thinking,
             scope = scope
         )
 
@@ -180,7 +191,8 @@ class VoiceOrchestrator(
                         _state.update {
                             it.copy(
                                 isConnecting = false,
-                                pipelineLabel = "Gemini 2.5 Live Audio + Deep Analyzer",
+                                thinkingLevel = event.thinkingLevel,
+                                pipelineLabel = "${event.modelId.substringAfterLast("/")} (${event.thinkingLevel.apiValue}) + Deep Analyzer",
                                 statusBanner = null
                             )
                         }

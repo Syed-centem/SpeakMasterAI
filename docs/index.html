@@ -2,15 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SpeakMaster AI — English Fluency Coach &amp; Java/SDE Mock Interview Studio</title>
   <meta name="description" content="Cross-platform Kotlin Multiplatform AI Voice Coach &amp; Senior Technical Interviewer for Android and Windows Desktop." />
+  <meta name="theme-color" content="#070A12" />
   <style>
     :root {
-      --bg: #080B12;
-      --card: #111726;
-      --card-elevated: #161F33;
-      --border: #1E293B;
+      --bg: #070A12;
+      --card: rgba(16, 22, 36, 0.88);
+      --card-solid: #101624;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(0, 240, 255, 0.30);
       --cyan: #00F0FF;
       --violet: #8B5CF6;
       --emerald: #10B981;
@@ -20,85 +22,88 @@
       --muted: #94A3B8;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.10), transparent 36%),
-        radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.14), transparent 38%),
+        radial-gradient(ellipse 80% 50% at 15% 0%, rgba(0, 240, 255, 0.12), transparent 60%),
+        radial-gradient(ellipse 75% 45% at 85% 8%, rgba(139, 92, 246, 0.16), transparent 60%),
         var(--bg);
       color: var(--text);
       line-height: 1.6;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
-
     .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-    /* Nav */
+    /* Sticky Frosted Nav */
     header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      backdrop-filter: blur(16px);
-      background: rgba(8, 11, 18, 0.78);
+      z-index: 60;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(7, 10, 18, 0.78);
       border-bottom: 1px solid var(--border);
     }
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 68px;
-      gap: 16px;
+      height: 64px;
+      gap: 12px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       letter-spacing: -0.02em;
     }
     .brand-dot {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+      background: radial-gradient(circle at 35% 35%, #fff, var(--cyan) 45%, var(--violet));
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.45);
+      flex-shrink: 0;
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 24px;
       font-size: 0.92rem;
       color: var(--muted);
     }
     .nav-links a:hover { color: var(--cyan); }
 
-    /* Buttons & Badges */
+    /* Pills & Buttons */
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      background: rgba(0, 240, 255, 0.10);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      background: rgba(0, 240, 255, 0.09);
       color: var(--cyan);
+      max-width: 100%;
     }
     .pill-violet {
-      border-color: rgba(139, 92, 246, 0.45);
+      border-color: rgba(139, 92, 246, 0.42);
       background: rgba(139, 92, 246, 0.14);
       color: #C4B5FD;
     }
     .pill-emerald {
-      border-color: rgba(16, 185, 129, 0.45);
+      border-color: rgba(16, 185, 129, 0.42);
       background: rgba(16, 185, 129, 0.12);
       color: var(--emerald);
     }
@@ -108,146 +113,170 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 22px;
-      border-radius: 14px;
+      min-height: 48px;
+      padding: 12px 22px;
+      border-radius: 999px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       border: 1px solid transparent;
+      white-space: nowrap;
     }
+    .btn:active { transform: scale(0.98); }
     .btn:hover { transform: translateY(-2px); }
     .btn-cyan {
-      background: var(--cyan);
+      background: linear-gradient(135deg, var(--cyan), #38BDF8);
       color: var(--bg);
-      box-shadow: 0 8px 28px rgba(0, 240, 255, 0.28);
+      box-shadow: 0 10px 30px rgba(0, 240, 255, 0.25);
     }
     .btn-violet {
-      background: var(--violet);
+      background: linear-gradient(135deg, var(--violet), #6366F1);
       color: #fff;
-      box-shadow: 0 8px 28px rgba(139, 92, 246, 0.28);
+      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.28);
     }
     .btn-ghost {
-      background: var(--card);
+      background: rgba(16, 22, 36, 0.85);
       color: var(--text);
-      border-color: var(--border);
+      border-color: rgba(255, 255, 255, 0.12);
     }
 
     /* Hero */
     .hero {
-      padding: 72px 0 56px;
+      padding: 64px 0 48px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 44px;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
       align-items: center;
     }
     .hero h1 {
       margin-top: 18px;
-      font-size: clamp(2.2rem, 4.4vw, 3.45rem);
+      font-size: clamp(2.1rem, 4.4vw, 3.45rem);
       line-height: 1.08;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.035em;
       font-weight: 850;
     }
     .gradient-text {
-      background: linear-gradient(95deg, var(--cyan), #7DD3FC, var(--violet));
+      background: linear-gradient(95deg, var(--cyan) 10%, #7DD3FC 50%, var(--violet) 95%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .hero p {
-      margin-top: 18px;
+      margin-top: 16px;
       color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 600px;
+      font-size: 1.04rem;
+      max-width: 580px;
     }
     .hero-actions {
-      margin-top: 28px;
+      margin-top: 26px;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
     }
     .hero-stats {
       margin-top: 32px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
       padding-top: 22px;
       border-top: 1px solid var(--border);
     }
     .stat strong {
       display: block;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       color: var(--cyan);
+      letter-spacing: -0.02em;
     }
     .stat span {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
-    /* Orb Stage */
+    /* Interactive Orb & Preview Stage */
     .orb-card {
-      background: linear-gradient(160deg, rgba(17, 23, 38, 0.96), rgba(20, 15, 40, 0.92));
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      border-radius: 26px;
-      padding: 28px;
+      background: linear-gradient(165deg, rgba(16, 22, 36, 0.94), rgba(20, 15, 42, 0.90));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 64px rgba(0, 0, 0, 0.55);
+      border-radius: 28px;
+      padding: 24px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
     #orbCanvas {
-      width: 240px;
-      height: 240px;
+      width: 210px;
+      height: 210px;
       display: block;
       margin: 0 auto 12px;
     }
+    .mode-switch {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(7, 10, 18, 0.78);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--cyan);
+    }
+
     .diff-demo {
       text-align: left;
-      margin-top: 16px;
+      margin-top: 14px;
       padding: 14px;
-      border-radius: 14px;
-      background: rgba(8, 11, 18, 0.72);
+      border-radius: 18px;
+      background: rgba(7, 10, 18, 0.72);
       border: 1px solid var(--border);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
-    .diff-line { margin-top: 8px; padding: 8px 10px; border-radius: 10px; }
-    .diff-red { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.35); }
-    .diff-amber { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); }
-    .diff-cyan { background: rgba(0, 240, 255, 0.10); border: 1px solid rgba(0, 240, 255, 0.35); }
+    .diff-line { margin-top: 8px; padding: 9px 12px; border-radius: 12px; }
+    .diff-red { background: rgba(244, 63, 94, 0.11); border: 1px solid rgba(244, 63, 94, 0.34); }
+    .diff-amber { background: rgba(245, 158, 11, 0.11); border: 1px solid rgba(245, 158, 11, 0.34); }
+    .diff-cyan { background: rgba(0, 240, 255, 0.09); border: 1px solid rgba(0, 240, 255, 0.34); }
+    .diff-emerald { background: rgba(16, 185, 129, 0.10); border: 1px solid rgba(16, 185, 129, 0.34); }
 
     /* Sections */
-    section { padding: 56px 0; }
-    .section-head { margin-bottom: 28px; }
+    section { padding: 52px 0; }
+    .section-head { margin-bottom: 24px; }
     .section-head h2 {
-      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
-    .section-head p { color: var(--muted); margin-top: 6px; }
+    .section-head p { color: var(--muted); margin-top: 6px; font-size: 0.98rem; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 
     .glass-card {
-      background: rgba(17, 23, 38, 0.88);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
       padding: 24px;
     }
     .glass-card h3 {
       margin-top: 12px;
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 750;
+      letter-spacing: -0.015em;
     }
-    .glass-card p, .glass-card li {
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-    .glass-card ul {
-      margin-top: 12px;
-      padding-left: 18px;
-      display: grid;
-      gap: 6px;
-    }
+    .glass-card p, .glass-card li { color: var(--muted); font-size: 0.93rem; }
+    .glass-card ul { margin-top: 12px; padding-left: 18px; display: grid; gap: 7px; }
 
-    /* Screenshots */
+    /* Screenshots Gallery (Grid on Desktop -> Swipeable Snap Carousel on Mobile) */
     .shot-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -256,38 +285,72 @@
     .shot-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 16px;
       text-align: center;
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
     .shot-card:hover {
-      border-color: rgba(0, 240, 255, 0.45);
+      border-color: var(--border-glow);
       transform: translateY(-3px);
     }
     .shot-card img {
       width: 100%;
-      max-width: 270px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: 264px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       display: block;
       margin: 0 auto 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
     .shot-card strong { display: block; font-size: 0.98rem; }
     .shot-card span { font-size: 0.84rem; color: var(--muted); }
+    .swipe-hint { display: none; font-size: 0.8rem; color: var(--cyan); margin-bottom: 10px; font-weight: 600; }
 
     footer {
       border-top: 1px solid var(--border);
-      padding: 36px 0 48px;
+      padding: 36px 0 56px;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       text-align: center;
     }
 
-    @media (max-width: 960px) {
-      .hero { grid-template-columns: 1fr; padding-top: 44px; }
-      .grid-2, .grid-3, .shot-grid { grid-template-columns: 1fr; }
+    /* Mobile-First Effortless Experience */
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; padding: 36px 0 32px; gap: 28px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
       .nav-links { display: none; }
+    }
+
+    @media (max-width: 680px) {
+      .container { padding: 0 18px; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { width: 100%; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .orb-card { padding: 18px; border-radius: 24px; }
+      #orbCanvas { width: 170px; height: 170px; }
+      section { padding: 36px 0; }
+      .swipe-hint { display: block; }
+
+      /* Silky Snap-Scrolling Mobile Screenshot Carousel */
+      .shot-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px;
+        padding-bottom: 12px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .shot-grid::-webkit-scrollbar { display: none; }
+      .shot-card {
+        flex: 0 0 78vw;
+        max-width: 300px;
+        scroll-snap-align: center;
+        padding: 14px;
+      }
+      .shot-card img { max-width: 100%; }
     }
   </style>
 </head>
@@ -300,60 +363,53 @@
       </div>
       <nav class="nav-links">
         <a href="#personas">Personas</a>
-        <a href="#screenshots">App Preview</a>
+        <a href="#screenshots">Mobile UI</a>
         <a href="#architecture">Voice Engine</a>
         <a href="#downloads">Downloads</a>
         <a href="https://github.com/Syed-centem/SpeakMasterAI" target="_blank" rel="noopener">GitHub</a>
       </nav>
-      <a class="btn btn-cyan" style="padding: 9px 16px; font-size: 0.85rem;" href="#downloads">Download App</a>
+      <a class="btn btn-cyan" style="min-height: 40px; padding: 8px 16px; font-size: 0.84rem;" href="#downloads">Get App</a>
     </div>
   </header>
 
   <main class="container">
-    <!-- Hero -->
     <section class="hero">
       <div>
-        <span class="pill">Kotlin Multiplatform • Android &amp; Windows Desktop</span>
+        <span class="pill">Kotlin 2.5.0 • Android APK &amp; Windows Desktop</span>
         <h1>Speak Fluent English &amp; Ace <span class="gradient-text">Java / SDE Interviews</span> in Real Time.</h1>
         <p>
-          SpeakMaster AI pairs a sub-500ms Gemini 2.5 Live audio-to-audio voice pipeline with Deepgram Nova-3 pronunciation telemetry, an exact-time automatic call scheduler, and 569+ spoken phrases—all from a single shared KMP codebase.
+          Sub-500ms Gemini 4 / 3.8 Live voice conversations paired with Deepgram Nova-3 pronunciation coaching, configurable thinking levels, an exact-time automatic call scheduler, and 569+ spoken phrases.
         </p>
         <div class="hero-actions" id="downloads">
-          <a class="btn btn-cyan" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v1.0.0/SpeakMasterAI-android-debug.apk">
-            Download Android APK
+          <a class="btn btn-cyan" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v2.0.0/SpeakMasterAI-android-debug.apk">
+            Download Android APK (v2.0)
           </a>
-          <a class="btn btn-violet" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v1.0.0/SpeakMasterAI-windows-1.0.0.msi">
-            Download Windows Installer (.msi)
+          <a class="btn btn-violet" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v2.0.0/SpeakMasterAI-windows-2.0.0.msi">
+            Windows Installer (.msi)
           </a>
           <a class="btn btn-ghost" href="https://github.com/Syed-centem/SpeakMasterAI" target="_blank" rel="noopener">
-            View Source on GitHub
+            View Source
           </a>
         </div>
         <div class="hero-stats">
-          <div class="stat">
-            <strong>569+</strong>
-            <span>Curated Spoken Phrases</span>
-          </div>
-          <div class="stat">
-            <strong>1.5s VAD</strong>
-            <span>Never Cuts You Off</span>
-          </div>
-          <div class="stat">
-            <strong>6 Tracks</strong>
-            <span>Java Full Stack &amp; SDE Prep</span>
-          </div>
-          <div class="stat">
-            <strong>Exact Alarm</strong>
-            <span>Auto-Ring &amp; Hands-Free</span>
-          </div>
+          <div class="stat"><strong>569+</strong><span>Spoken Phrases</span></div>
+          <div class="stat"><strong>1.5s VAD</strong><span>Patient Pause</span></div>
+          <div class="stat"><strong>6 Tracks</strong><span>Java &amp; SDE Prep</span></div>
+          <div class="stat"><strong>Exact Alarm</strong><span>Auto-Ring Calls</span></div>
         </div>
       </div>
 
       <div class="orb-card">
-        <canvas id="orbCanvas" width="480" height="480"></canvas>
+        <canvas id="orbCanvas" width="420" height="420"></canvas>
         <span class="pill pill-emerald">Midnight Aurora Studio • Live Neural Orb</span>
-        <div class="diff-demo">
-          <strong style="color: var(--cyan); font-size: 0.82rem;">LIVE FLUENCY &amp; GRAMMAR DIFF PREVIEW</strong>
+        <br />
+        <div class="mode-switch">
+          <button class="mode-btn active" id="tabEnglish" type="button">English Coach Diff</button>
+          <button class="mode-btn" id="tabInterview" type="button">Java / SDE 10/10 Eval</button>
+        </div>
+
+        <div class="diff-demo" id="previewEnglish">
+          <strong style="color: var(--cyan); font-size: 0.78rem;">REAL-TIME FLUENCY &amp; GRAMMAR DIFF</strong>
           <div class="diff-line diff-red">
             <strong style="color: var(--coral);">Grammar Fix:</strong> "I have deployed yesterday" &rarr; <strong>"I deployed yesterday"</strong>
           </div>
@@ -361,104 +417,114 @@
             <strong style="color: var(--amber);">Filler Removed:</strong> "like very fast" &rarr; <strong>"remarkably fast"</strong>
           </div>
           <div class="diff-line diff-cyan">
-            <strong style="color: var(--cyan);">Phonetic Coach:</strong> Architecture &rarr; <strong>AR-ki-tek-chur</strong> (0.75x / 1.0x)
+            <strong style="color: var(--cyan);">Phonetics:</strong> Architecture &rarr; <strong>AR-ki-tek-chur</strong> (0.75x / 1.0x)
+          </div>
+        </div>
+
+        <div class="diff-demo" id="previewInterview" style="display: none;">
+          <strong style="color: #C4B5FD; font-size: 0.78rem;">4-PART SENIOR SDE EVALUATION</strong>
+          <div class="diff-line diff-emerald">
+            <strong style="color: var(--emerald);">1. Nailed:</strong> HashMap treeification at bucket size 8 &amp; power-of-2 capacity
+          </div>
+          <div class="diff-line diff-red">
+            <strong style="color: var(--coral);">2. Missing:</strong> ConcurrentHashMap Java 8 CAS + head-node bin locking
+          </div>
+          <div class="diff-line diff-cyan">
+            <strong style="color: var(--cyan);">4. Spoken 10/10 Answer:</strong> Crisp 45-second mentor answer spoken aloud
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Dual Personas -->
-    <section id="personas">
-      <div class="section-head">
-        <h2>Two Elite Human Voice Personas</h2>
-        <p>Switch seamlessly between everyday global English mastery and high-stakes engineering interviews.</p>
-      </div>
-      <div class="grid-2">
-        <div class="glass-card" style="border-color: rgba(0, 240, 255, 0.35);">
-          <span class="pill">Persona 1 • English Fluency</span>
-          <h3>Prof. Evelyn Vance — Senior English Coach</h3>
-          <p>Warm, patient mentor who responds naturally to your meaning first, then coaches grammar, vocabulary, fillers, and syllable stress.</p>
-          <ul>
-            <li><strong>Gentle Human Correction Flow</strong> every single turn</li>
-            <li><strong>Phonetic Syllable Coach</strong> with 0.75x Slow vs. 1.0x Normal audio &amp; Speak &amp; Score (0–100%)</li>
-            <li><strong>569+ High-Frequency Phrases</strong> across 7 real-world categories</li>
-            <li><strong>Topic of the Day</strong>, Shadowing Mode, and 5 Roleplay Scenarios</li>
-          </ul>
-        </div>
-        <div class="glass-card" style="border-color: rgba(139, 92, 246, 0.42);">
-          <span class="pill pill-violet">Persona 2 • SDE &amp; Java Full Stack</span>
-          <h3>Alex Mercer — Principal SDE &amp; Hiring Manager</h3>
-          <p>Listens patiently to your full technical answer, evaluates architecture and edge cases, and speaks back the exact 10/10 model answer aloud.</p>
-          <ul>
-            <li><strong>6 Technical Tracks:</strong> Core Java &amp; JVM, Spring Boot &amp; Microservices, SQL/Indexing, React &amp; Web, DSA &amp; System Design, STAR Behavioral</li>
-            <li><strong>4-Part Evaluation:</strong> What You Nailed, Missing/Incorrect, Communication Polish, and Spoken 10/10 Model Answer</li>
-            <li><strong>Saved Vault &amp; Weak-Area Revision</strong> backed offline by SQLDelight</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Mobile Screenshots -->
     <section id="screenshots">
       <div class="section-head">
-        <h2>Real Android APK Screenshots</h2>
-        <p>Rendered directly from the shared Compose Multiplatform UI running the Midnight Aurora Studio design system.</p>
+        <h2>Mobile-First Midnight Aurora UI</h2>
+        <p>Smooth collapsing top bars, floating glass navigation, collapsible neural orb, and zero nested scroll traps.</p>
       </div>
+      <div class="swipe-hint">&larr; Swipe horizontally through all 6 screens &rarr;</div>
       <div class="shot-grid">
         <div class="shot-card">
           <img src="screenshots/01-live-studio.png" alt="Live Studio Home Screen" loading="lazy" />
           <strong>Live Studio (Home)</strong>
-          <span>Quick-start personas, next call countdown &amp; daily phrase</span>
+          <span>Hero persona cards, countdown &amp; daily phrase</span>
         </div>
         <div class="shot-card">
           <img src="screenshots/02-live-call.png" alt="Live Call Screen with Neural Waveform Orb" loading="lazy" />
           <strong>Live Call &amp; Diff Card</strong>
-          <span>60fps reactive orb, 0.75x–1.25x speed &amp; color-coded fixes</span>
+          <span>Collapsible orb, 0.75x–1.25x &amp; color-coded fixes</span>
         </div>
         <div class="shot-card">
           <img src="screenshots/03-english-academy.png" alt="English Fluency Academy Screen" loading="lazy" />
           <strong>English Fluency Academy</strong>
-          <span>569 phrases, pronunciation lab, shadowing &amp; roleplay</span>
+          <span>569 phrases, pronunciation lab &amp; roleplay</span>
         </div>
         <div class="shot-card">
           <img src="screenshots/04-tech-interview.png" alt="Java Full Stack and SDE Interview Prep Screen" loading="lazy" />
           <strong>Tech Interview Prep</strong>
-          <span>Java/Spring/SQL/DSA tracks with spoken 10/10 answers</span>
+          <span>Java/Spring/SQL/DSA tracks + 10/10 model answers</span>
         </div>
         <div class="shot-card">
           <img src="screenshots/05-progress-schedule.png" alt="Progress Analytics and Call Scheduler Screen" loading="lazy" />
-          <strong>Progress &amp; Auto-Call Scheduler</strong>
-          <span>Exact-time routines, fluency metrics &amp; mistake notebook</span>
+          <strong>Progress &amp; Scheduler</strong>
+          <span>Animated fluency rings, routines &amp; mistake log</span>
         </div>
         <div class="shot-card">
           <img src="screenshots/06-api-setup.png" alt="Encrypted API Setup and Connection Test Screen" loading="lazy" />
-          <strong>Encrypted BYOK API Setup</strong>
-          <span>Gemini Live, Deepgram Nova-3 &amp; ElevenLabs live verification</span>
+          <strong>BYOK API &amp; Thinking Setup</strong>
+          <span>Gemini 4/3.8 Live, Deepgram Nova-3 &amp; ElevenLabs</span>
         </div>
       </div>
     </section>
 
-    <!-- Architecture -->
+    <section id="personas">
+      <div class="section-head">
+        <h2>Two Elite Human Voice Personas</h2>
+        <p>Switch effortlessly between everyday spoken confidence and senior Java Full Stack / SDE interview mastery.</p>
+      </div>
+      <div class="grid-2">
+        <div class="glass-card" style="border-color: rgba(0, 240, 255, 0.30);">
+          <span class="pill">Persona 1 • English Fluency</span>
+          <h3>Prof. Evelyn Vance — Senior English Coach</h3>
+          <p>Responds naturally to what you meant first, then gently corrects grammar, fillers, vocabulary, and syllable stress.</p>
+          <ul>
+            <li><strong>1.5s Smart VAD</strong> never interrupts mid-thought</li>
+            <li><strong>Phonetic Syllable Coach</strong> with 0.75x Slow / 1.0x Normal &amp; Speak &amp; Score</li>
+            <li><strong>569+ Phrases</strong>, Topic of the Day, Shadowing &amp; 5 Roleplays</li>
+          </ul>
+        </div>
+        <div class="glass-card" style="border-color: rgba(139, 92, 246, 0.36);">
+          <span class="pill pill-violet">Persona 2 • SDE &amp; Java Full Stack</span>
+          <h3>Alex Mercer — Principal SDE &amp; Hiring Manager</h3>
+          <p>Listens to your full technical explanation, spots missing edge cases, and speaks back the 10/10 interview answer aloud.</p>
+          <ul>
+            <li><strong>6 Tracks:</strong> Core Java &amp; JVM, Spring Boot, SQL/Indexing, React, DSA &amp; System Design, STAR</li>
+            <li><strong>4-Part Evaluation:</strong> Nailed, Missing, Communication Polish &amp; Model 10/10 Answer</li>
+            <li><strong>Vault &amp; Weak Areas</strong> stored offline via SQLDelight</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section id="architecture">
       <div class="section-head">
-        <h2>Production Cross-Platform Architecture</h2>
-        <p>Built cleanly in Kotlin Multiplatform (`commonMain`, `androidMain`, `desktopMain`) with zero stubs.</p>
+        <h2>Single Shared KMP Architecture</h2>
+        <p>Built on Kotlin 2.5.0, Compose Multiplatform, Koin, Ktor OkHttp WebSockets, and SQLDelight 2.4.1.</p>
       </div>
       <div class="grid-3">
         <div class="glass-card">
-          <span class="pill">Voice Pipeline</span>
-          <h3>Dual AI Engine</h3>
-          <p>Ktor OkHttp WebSocket streams 16kHz PCM to Gemini 2.5 Live with barge-in support, paired with Deepgram Nova-3 + Gemini JSON Diff + ElevenLabs/Aura TTS.</p>
+          <span class="pill">Dual Voice Pipeline</span>
+          <h3>Gemini 4 / 3.8 Live + Nova-3</h3>
+          <p>Streams 16kHz PCM audio with configurable thinking levels (Low for chat, High for SDE interviews) and barge-in interruption.</p>
         </div>
         <div class="glass-card">
-          <span class="pill pill-violet">Zero-Fail Scheduler</span>
-          <h3>Exact-Time Auto Calls</h3>
-          <p>Android uses <code>AlarmManager.setAlarmClock()</code> + <code>BOOT_COMPLETED</code> + lock-screen <code>IncomingCallActivity</code>; Windows runs a persistent System Tray daemon.</p>
+          <span class="pill pill-violet">Exact Scheduler</span>
+          <h3>Auto-Ring Routine Engine</h3>
+          <p>Android <code>AlarmManager.setAlarmClock()</code> + lock-screen <code>IncomingCallActivity</code>; Windows System Tray daemon + popup.</p>
         </div>
         <div class="glass-card">
-          <span class="pill pill-emerald">Security &amp; Offline</span>
-          <h3>Encrypted BYOK + SQLDelight</h3>
-          <p>API keys stay encrypted via Android <code>EncryptedSharedPreferences</code> and Windows AES-256-GCM local storage while curriculum &amp; analytics run 100% offline.</p>
+          <span class="pill pill-emerald">Encrypted &amp; Offline</span>
+          <h3>BYOK + SQLDelight</h3>
+          <p>Encrypted API keys via Android <code>EncryptedSharedPreferences</code> and Windows AES-256-GCM local store.</p>
         </div>
       </div>
     </section>
@@ -466,13 +532,32 @@
 
   <footer>
     <div class="container">
-      SpeakMaster AI • Built with Kotlin Multiplatform &amp; Compose Multiplatform •
+      SpeakMaster AI v2.0 • Kotlin Multiplatform &amp; Compose Multiplatform •
       <a href="https://github.com/Syed-centem/SpeakMasterAI" style="color: var(--cyan);">github.com/Syed-centem/SpeakMasterAI</a>
     </div>
   </footer>
 
   <script>
     (function () {
+      const tabEng = document.getElementById("tabEnglish");
+      const tabInt = document.getElementById("tabInterview");
+      const prevEng = document.getElementById("previewEnglish");
+      const prevInt = document.getElementById("previewInterview");
+      if (tabEng && tabInt) {
+        tabEng.addEventListener("click", () => {
+          tabEng.classList.add("active");
+          tabInt.classList.remove("active");
+          prevEng.style.display = "block";
+          prevInt.style.display = "none";
+        });
+        tabInt.addEventListener("click", () => {
+          tabInt.classList.add("active");
+          tabEng.classList.remove("active");
+          prevInt.style.display = "block";
+          prevEng.style.display = "none";
+        });
+      }
+
       const canvas = document.getElementById("orbCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -482,19 +567,19 @@
         const cx = w / 2, cy = h / 2;
         ctx.clearRect(0, 0, w, h);
 
-        const halo = ctx.createRadialGradient(cx, cy, 20, cx, cy, 210);
+        const halo = ctx.createRadialGradient(cx, cy, 16, cx, cy, 185);
         halo.addColorStop(0, "rgba(0, 240, 255, 0.36)");
         halo.addColorStop(0.5, "rgba(139, 92, 246, 0.14)");
-        halo.addColorStop(1, "rgba(8, 11, 18, 0)");
+        halo.addColorStop(1, "rgba(7, 10, 18, 0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(cx, cy, 210, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 185, 0, Math.PI * 2);
         ctx.fill();
 
         for (let ring = 0; ring < 3; ring++) {
           ctx.beginPath();
-          const baseR = 96 + ring * 22;
-          const amp = 14 + Math.sin(t * 2.1 + ring) * 6;
+          const baseR = 84 + ring * 20;
+          const amp = 12 + Math.sin(t * 2.1 + ring) * 5;
           for (let i = 0; i <= 90; i++) {
             const a = (i / 90) * Math.PI * 2;
             const wave = Math.sin(a * (3 + ring) + t * (ring % 2 === 0 ? 1.8 : -2.2)) * 0.6 +
@@ -506,19 +591,19 @@
           }
           ctx.closePath();
           ctx.strokeStyle = ring === 0 ? "#00F0FF" : ring === 1 ? "#8B5CF6" : "#10B981";
-          ctx.globalAlpha = 0.82 - ring * 0.22;
+          ctx.globalAlpha = 0.84 - ring * 0.22;
           ctx.lineWidth = 4 - ring;
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
 
-        const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, 74);
+        const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, 66);
         core.addColorStop(0, "rgba(255,255,255,0.92)");
-        core.addColorStop(0.45, "rgba(0,240,255,0.75)");
+        core.addColorStop(0.45, "rgba(0,240,255,0.78)");
         core.addColorStop(1, "rgba(139,92,246,0)");
         ctx.fillStyle = core;
         ctx.beginPath();
-        ctx.arc(cx, cy, 74, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 66, 0, Math.PI * 2);
         ctx.fill();
 
         t += 0.022;

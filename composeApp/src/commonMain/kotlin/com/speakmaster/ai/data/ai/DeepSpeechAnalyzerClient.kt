@@ -256,7 +256,12 @@ class DeepSpeechAnalyzerClient(
         } else false
 
         val geminiLiveOk = if (config.geminiApiKey.isNotBlank()) {
-            geminiLiveClient.testHandshake(config.geminiApiKey, config.geminiVoiceName)
+            geminiLiveClient.testHandshake(
+                apiKey = config.geminiApiKey,
+                voiceName = config.geminiVoiceName,
+                primaryModelId = config.liveModelId,
+                fallbackModelId = config.fallbackLiveModelId
+            )
         } else false
 
         val deepgramOk = if (config.deepgramApiKey.isNotBlank()) {
@@ -278,8 +283,8 @@ class DeepSpeechAnalyzerClient(
         } else false
 
         val summary = buildString {
-            append(if (geminiRestOk) "Gemini 2.5 Flash REST: Connected. " else "Gemini REST: Check key. ")
-            append(if (geminiLiveOk) "Gemini Live Audio WS: Connected. " else "Gemini Live WS: Unavailable/Fallback active. ")
+            append(if (geminiRestOk) "Gemini REST: Connected. " else "Gemini REST: Check key. ")
+            append(if (geminiLiveOk) "Gemini Live WS (${config.liveModelId.substringAfterLast("/")} / fallback): Connected. " else "Gemini Live WS: Unavailable/Fallback active. ")
             if (config.deepgramApiKey.isNotBlank()) {
                 append(if (deepgramOk) "Deepgram Nova-3: Connected. " else "Deepgram: Invalid key. ")
             }

@@ -36,7 +36,7 @@ actual class CallScheduler(
                 currentSchedules.filter { it.enabled }.forEach { schedule ->
                     val nextTrigger = NextCallCalculator.nextTriggerEpochMillis(
                         schedule = schedule,
-                        now = kotlinx.datetime.Instant.fromEpochMilliseconds(nowMs - 5_000L)
+                        nowMs = nowMs - 5_000L
                     )
                     if (nextTrigger != null && kotlin.math.abs(nextTrigger - nowMs) <= 1_500L) {
                         val lastMin = lastFiredMinuteBySchedule[schedule.id]
