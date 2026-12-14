@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.speakmaster.ai.data.scheduler.CallScheduler
+import com.speakmaster.ai.presentation.components.AuroraAmbientCanvas
 import com.speakmaster.ai.presentation.screens.*
 import com.speakmaster.ai.presentation.state.*
 import com.speakmaster.ai.presentation.theme.AuroraColors
@@ -63,30 +64,9 @@ fun SpeakMasterApp(isDesktop: Boolean = false) {
 
     MidnightAuroraTheme {
         BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(AuroraColors.ObsidianBg)
-                .drawBehind {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(AuroraColors.ElectricCyan.copy(alpha = 0.11f), Color.Transparent),
-                            center = Offset(size.width * 0.15f, size.height * 0.08f),
-                            radius = size.minDimension * 0.85f
-                        ),
-                        center = Offset(size.width * 0.15f, size.height * 0.08f),
-                        radius = size.minDimension * 0.85f
-                    )
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(AuroraColors.RoyalViolet.copy(alpha = 0.14f), Color.Transparent),
-                            center = Offset(size.width * 0.88f, size.height * 0.22f),
-                            radius = size.minDimension * 0.9f
-                        ),
-                        center = Offset(size.width * 0.88f, size.height * 0.22f),
-                        radius = size.minDimension * 0.9f
-                    )
-                }
+            modifier = Modifier.fillMaxSize()
         ) {
+            AuroraAmbientCanvas()
             val isWide = maxWidth >= 600.dp
 
             if (isWide) {

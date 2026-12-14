@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SpeakMaster AI — English Fluency Coach &amp; Java/SDE Mock Interview Studio</title>
-  <meta name="description" content="Cross-platform Kotlin Multiplatform AI Voice Coach &amp; Senior Technical Interviewer for Android and Windows Desktop." />
+  <title>SpeakMaster AI — #1 English Fluency Coach &amp; Java/SDE Mock Interview Studio</title>
+  <meta name="description" content="Flagship Kotlin Multiplatform AI Voice Coach &amp; Senior Technical Interviewer for Android and Windows Desktop." />
   <meta name="theme-color" content="#070A12" />
   <style>
     :root {
       --bg: #070A12;
-      --card: rgba(16, 22, 36, 0.88);
-      --card-solid: #101624;
+      --surface: rgba(16, 22, 36, 0.86);
+      --surface-solid: #101624;
       --border: rgba(255, 255, 255, 0.08);
-      --border-glow: rgba(0, 240, 255, 0.30);
       --cyan: #00F0FF;
       --violet: #8B5CF6;
       --emerald: #10B981;
@@ -26,51 +25,76 @@
     html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(ellipse 80% 50% at 15% 0%, rgba(0, 240, 255, 0.12), transparent 60%),
-        radial-gradient(ellipse 75% 45% at 85% 8%, rgba(139, 92, 246, 0.16), transparent 60%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       line-height: 1.6;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    /* Animated Mesh Backdrop */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 45% at 15% 5%, rgba(0, 240, 255, 0.14), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 88% 12%, rgba(139, 92, 246, 0.18), transparent 60%),
+        radial-gradient(ellipse 65% 40% at 50% 92%, rgba(16, 185, 129, 0.08), transparent 60%);
+      animation: auroraDrift 16s ease-in-out infinite alternate;
+    }
+    @keyframes auroraDrift {
+      0% { transform: scale(1) translateY(0px); }
+      100% { transform: scale(1.06) translateY(-18px); }
+    }
 
-    /* Sticky Frosted Nav */
+    /* Scroll Progress Bar */
+    .scroll-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--emerald));
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Sticky Glass Nav */
     header {
       position: sticky;
       top: 0;
       z-index: 60;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      background: rgba(7, 10, 18, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      background: rgba(7, 10, 18, 0.76);
       border-bottom: 1px solid var(--border);
     }
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
-      gap: 12px;
+      height: 66px;
+      gap: 14px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 1.12rem;
+      font-weight: 850;
+      font-size: 1.14rem;
       letter-spacing: -0.02em;
     }
     .brand-dot {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #fff, var(--cyan) 45%, var(--violet));
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.45);
-      flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.55);
     }
     .nav-links {
       display: flex;
@@ -79,6 +103,7 @@
       font-size: 0.92rem;
       color: var(--muted);
     }
+    .nav-links a { transition: color 0.15s ease; }
     .nav-links a:hover { color: var(--cyan); }
 
     /* Pills & Buttons */
@@ -88,22 +113,21 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      border: 1px solid rgba(0, 240, 255, 0.32);
+      border: 1px solid rgba(0, 240, 255, 0.35);
       background: rgba(0, 240, 255, 0.09);
       color: var(--cyan);
-      max-width: 100%;
     }
     .pill-violet {
-      border-color: rgba(139, 92, 246, 0.42);
+      border-color: rgba(139, 92, 246, 0.45);
       background: rgba(139, 92, 246, 0.14);
       color: #C4B5FD;
     }
     .pill-emerald {
-      border-color: rgba(16, 185, 129, 0.42);
+      border-color: rgba(16, 185, 129, 0.45);
       background: rgba(16, 185, 129, 0.12);
       color: var(--emerald);
     }
@@ -116,56 +140,56 @@
       min-height: 48px;
       padding: 12px 22px;
       border-radius: 999px;
-      font-weight: 700;
+      font-weight: 750;
       font-size: 0.94rem;
       cursor: pointer;
-      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.16s cubic-bezier(.2,.8,.2,1), box-shadow 0.2s ease, background 0.2s ease;
       border: 1px solid transparent;
       white-space: nowrap;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.97); }
     .btn:hover { transform: translateY(-2px); }
     .btn-cyan {
       background: linear-gradient(135deg, var(--cyan), #38BDF8);
       color: var(--bg);
-      box-shadow: 0 10px 30px rgba(0, 240, 255, 0.25);
+      box-shadow: 0 10px 32px rgba(0, 240, 255, 0.28);
     }
     .btn-violet {
       background: linear-gradient(135deg, var(--violet), #6366F1);
       color: #fff;
-      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.28);
+      box-shadow: 0 10px 32px rgba(139, 92, 246, 0.30);
     }
     .btn-ghost {
       background: rgba(16, 22, 36, 0.85);
       color: var(--text);
-      border-color: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
     /* Hero */
     .hero {
-      padding: 64px 0 48px;
+      padding: 68px 0 52px;
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 40px;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 42px;
       align-items: center;
     }
     .hero h1 {
       margin-top: 18px;
-      font-size: clamp(2.1rem, 4.4vw, 3.45rem);
-      line-height: 1.08;
-      letter-spacing: -0.035em;
+      font-size: clamp(2.15rem, 4.5vw, 3.55rem);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
       font-weight: 850;
     }
     .gradient-text {
-      background: linear-gradient(95deg, var(--cyan) 10%, #7DD3FC 50%, var(--violet) 95%);
+      background: linear-gradient(95deg, var(--cyan) 5%, #7DD3FC 48%, var(--violet) 95%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .hero p {
       margin-top: 16px;
       color: var(--muted);
-      font-size: 1.04rem;
-      max-width: 580px;
+      font-size: 1.05rem;
+      max-width: 560px;
     }
     .hero-actions {
       margin-top: 26px;
@@ -177,53 +201,64 @@
       margin-top: 32px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      gap: 14px;
       padding-top: 22px;
       border-top: 1px solid var(--border);
     }
     .stat strong {
       display: block;
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       color: var(--cyan);
       letter-spacing: -0.02em;
     }
-    .stat span {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .stat span { font-size: 0.82rem; color: var(--muted); }
 
-    /* Interactive Orb & Preview Stage */
+    /* Interactive Studio Simulator Card */
     .orb-card {
-      background: linear-gradient(165deg, rgba(16, 22, 36, 0.94), rgba(20, 15, 42, 0.90));
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 64px rgba(0, 0, 0, 0.55);
-      border-radius: 28px;
+      background: linear-gradient(165deg, rgba(16, 22, 36, 0.96), rgba(20, 15, 42, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 28px 70px rgba(0, 0, 0, 0.62);
+      border-radius: 30px;
       padding: 24px;
       text-align: center;
     }
     #orbCanvas {
-      width: 210px;
-      height: 210px;
+      width: 196px;
+      height: 196px;
       display: block;
-      margin: 0 auto 12px;
+      margin: 0 auto 6px;
+    }
+    .eq-bars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      margin: 4px auto 12px;
+    }
+    .eq-bar {
+      width: 5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--cyan), var(--emerald));
+      transition: height 0.08s ease;
     }
     .mode-switch {
       display: inline-flex;
       gap: 6px;
       padding: 4px;
       border-radius: 999px;
-      background: rgba(7, 10, 18, 0.78);
+      background: rgba(7, 10, 18, 0.85);
       border: 1px solid var(--border);
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .mode-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 750;
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -232,12 +267,32 @@
       color: var(--cyan);
     }
 
+    .voice-play-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .speak-btn {
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--cyan);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.80rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .speak-btn:hover { background: var(--cyan); color: var(--bg); }
+
     .diff-demo {
       text-align: left;
       margin-top: 14px;
       padding: 14px;
       border-radius: 18px;
-      background: rgba(7, 10, 18, 0.72);
+      background: rgba(7, 10, 18, 0.76);
       border: 1px solid var(--border);
       font-size: 0.85rem;
     }
@@ -248,65 +303,111 @@
     .diff-emerald { background: rgba(16, 185, 129, 0.10); border: 1px solid rgba(16, 185, 129, 0.34); }
 
     /* Sections */
-    section { padding: 52px 0; }
-    .section-head { margin-bottom: 24px; }
+    section { padding: 54px 0; }
+    .section-head { margin-bottom: 26px; }
     .section-head h2 {
-      font-size: clamp(1.5rem, 3vw, 2.15rem);
-      font-weight: 800;
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      font-weight: 850;
       letter-spacing: -0.025em;
     }
     .section-head p { color: var(--muted); margin-top: 6px; font-size: 0.98rem; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+    .span-12 { grid-column: span 12; }
 
     .glass-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-      border-radius: 24px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      border-radius: 26px;
       padding: 24px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(0, 240, 255, 0.28);
+      transform: translateY(-2px);
     }
     .glass-card h3 {
       margin-top: 12px;
-      font-size: 1.22rem;
-      font-weight: 750;
+      font-size: 1.24rem;
+      font-weight: 800;
       letter-spacing: -0.015em;
     }
     .glass-card p, .glass-card li { color: var(--muted); font-size: 0.93rem; }
     .glass-card ul { margin-top: 12px; padding-left: 18px; display: grid; gap: 7px; }
 
-    /* Screenshots Gallery (Grid on Desktop -> Swipeable Snap Carousel on Mobile) */
+    /* Screenshots Gallery */
     .shot-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 22px;
     }
     .shot-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      border-radius: 26px;
       padding: 16px;
       text-align: center;
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
     .shot-card:hover {
-      border-color: var(--border-glow);
-      transform: translateY(-3px);
+      border-color: rgba(0, 240, 255, 0.42);
+      transform: translateY(-4px);
     }
     .shot-card img {
       width: 100%;
       max-width: 264px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       display: block;
       margin: 0 auto 12px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.50);
     }
     .shot-card strong { display: block; font-size: 0.98rem; }
     .shot-card span { font-size: 0.84rem; color: var(--muted); }
-    .swipe-hint { display: none; font-size: 0.8rem; color: var(--cyan); margin-bottom: 10px; font-weight: 600; }
+    .swipe-hint { display: none; font-size: 0.82rem; color: var(--cyan); margin-bottom: 10px; font-weight: 700; }
+    .dots { display: none; justify-content: center; gap: 6px; margin-top: 10px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.2s; }
+    .dot.active { width: 20px; border-radius: 999px; background: var(--cyan); }
+
+    /* Interactive Interview Curriculum Explorer */
+    .track-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .track-tab {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(16, 22, 36, 0.75);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .track-tab.active {
+      border-color: rgba(139, 92, 246, 0.6);
+      background: rgba(139, 92, 246, 0.18);
+      color: #E9D5FF;
+    }
+    .q-box {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(7, 10, 18, 0.74);
+      border: 1px solid var(--border);
+    }
+    .q-box h4 { font-size: 1.04rem; margin: 8px 0; color: var(--text); }
+    .q-box p { font-size: 0.9rem; color: var(--muted); }
 
     footer {
       border-top: 1px solid var(--border);
@@ -316,10 +417,9 @@
       text-align: center;
     }
 
-    /* Mobile-First Effortless Experience */
-    @media (max-width: 920px) {
+    @media (max-width: 960px) {
       .hero { grid-template-columns: 1fr; padding: 36px 0 32px; gap: 28px; }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .span-6, .span-4 { grid-column: span 12; }
       .nav-links { display: none; }
     }
 
@@ -329,32 +429,44 @@
       .hero-actions .btn { width: 100%; }
       .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 14px; }
       .orb-card { padding: 18px; border-radius: 24px; }
-      #orbCanvas { width: 170px; height: 170px; }
-      section { padding: 36px 0; }
+      #orbCanvas { width: 164px; height: 164px; }
+      section { padding: 38px 0; }
       .swipe-hint { display: block; }
+      .dots { display: flex; }
 
-      /* Silky Snap-Scrolling Mobile Screenshot Carousel */
       .shot-grid {
         display: flex;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         gap: 14px;
-        padding-bottom: 12px;
+        padding-bottom: 8px;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
       }
       .shot-grid::-webkit-scrollbar { display: none; }
       .shot-card {
-        flex: 0 0 78vw;
-        max-width: 300px;
+        flex: 0 0 80vw;
+        max-width: 310px;
         scroll-snap-align: center;
         padding: 14px;
       }
       .shot-card img { max-width: 100%; }
+
+      .track-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      .track-tabs::-webkit-scrollbar { display: none; }
+      .track-tab { flex-shrink: 0; }
     }
   </style>
 </head>
 <body>
+  <div class="aurora-bg"></div>
+  <div class="scroll-bar" id="scrollBar"></div>
+
   <header>
     <div class="container nav">
       <div class="brand">
@@ -362,13 +474,13 @@
         <span>SpeakMaster <span style="color: var(--cyan);">AI</span></span>
       </div>
       <nav class="nav-links">
-        <a href="#personas">Personas</a>
         <a href="#screenshots">Mobile UI</a>
-        <a href="#architecture">Voice Engine</a>
-        <a href="#downloads">Downloads</a>
+        <a href="#personas">Personas</a>
+        <a href="#curriculum">SDE Tracks</a>
+        <a href="#architecture">Architecture</a>
         <a href="https://github.com/Syed-centem/SpeakMasterAI" target="_blank" rel="noopener">GitHub</a>
       </nav>
-      <a class="btn btn-cyan" style="min-height: 40px; padding: 8px 16px; font-size: 0.84rem;" href="#downloads">Get App</a>
+      <a class="btn btn-cyan" style="min-height: 40px; padding: 8px 16px; font-size: 0.84rem;" href="#downloads">Download</a>
     </div>
   </header>
 
@@ -378,17 +490,17 @@
         <span class="pill">Kotlin 2.5.0 • Android APK &amp; Windows Desktop</span>
         <h1>Speak Fluent English &amp; Ace <span class="gradient-text">Java / SDE Interviews</span> in Real Time.</h1>
         <p>
-          Sub-500ms Gemini 4 / 3.8 Live voice conversations paired with Deepgram Nova-3 pronunciation coaching, configurable thinking levels, an exact-time automatic call scheduler, and 569+ spoken phrases.
+          Sub-500ms Gemini 4 / 3.8 Live voice conversations paired with Deepgram Nova-3 pronunciation telemetry, configurable thinking levels, an exact-time automatic call scheduler, and 569+ spoken phrases.
         </p>
         <div class="hero-actions" id="downloads">
-          <a class="btn btn-cyan" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v2.0.0/SpeakMasterAI-android-debug.apk">
-            Download Android APK (v2.0)
+          <a class="btn btn-cyan" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v2.1.0/SpeakMasterAI-android-debug.apk">
+            Download Android APK
           </a>
-          <a class="btn btn-violet" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v2.0.0/SpeakMasterAI-windows-2.0.0.msi">
+          <a class="btn btn-violet" href="https://github.com/Syed-centem/SpeakMasterAI/releases/download/v2.1.0/SpeakMasterAI-windows-2.0.0.msi">
             Windows Installer (.msi)
           </a>
           <a class="btn btn-ghost" href="https://github.com/Syed-centem/SpeakMasterAI" target="_blank" rel="noopener">
-            View Source
+            GitHub Source
           </a>
         </div>
         <div class="hero-stats">
@@ -400,12 +512,18 @@
       </div>
 
       <div class="orb-card">
-        <canvas id="orbCanvas" width="420" height="420"></canvas>
-        <span class="pill pill-emerald">Midnight Aurora Studio • Live Neural Orb</span>
+        <canvas id="orbCanvas" width="392" height="392"></canvas>
+        <div class="eq-bars" id="eqBars"></div>
+        <span class="pill pill-emerald" id="orbStatusPill">Midnight Aurora Studio • Live Neural Orb</span>
         <br />
         <div class="mode-switch">
           <button class="mode-btn active" id="tabEnglish" type="button">English Coach Diff</button>
           <button class="mode-btn" id="tabInterview" type="button">Java / SDE 10/10 Eval</button>
+        </div>
+
+        <div class="voice-play-row">
+          <button class="speak-btn" id="btnPlaySample" type="button">&#9654; Hear Live AI Coach Sample</button>
+          <button class="speak-btn" id="btnPlaySlow" type="button">0.75x Slow Phonetics</button>
         </div>
 
         <div class="diff-demo" id="previewEnglish">
@@ -417,7 +535,7 @@
             <strong style="color: var(--amber);">Filler Removed:</strong> "like very fast" &rarr; <strong>"remarkably fast"</strong>
           </div>
           <div class="diff-line diff-cyan">
-            <strong style="color: var(--cyan);">Phonetics:</strong> Architecture &rarr; <strong>AR-ki-tek-chur</strong> (0.75x / 1.0x)
+            <strong style="color: var(--cyan);">Phonetics:</strong> Architecture &rarr; <strong>AR-ki-tek-chur</strong>
           </div>
         </div>
 
@@ -438,25 +556,25 @@
 
     <section id="screenshots">
       <div class="section-head">
-        <h2>Mobile-First Midnight Aurora UI</h2>
-        <p>Smooth collapsing top bars, floating glass navigation, collapsible neural orb, and zero nested scroll traps.</p>
+        <h2>Flagship Mobile-First UI</h2>
+        <p>Floating glass navigation, daily fluency readiness ring, live 20-bar EQ spectrum, collapsible neural orb, and zero nested scroll traps.</p>
       </div>
-      <div class="swipe-hint">&larr; Swipe horizontally through all 6 screens &rarr;</div>
-      <div class="shot-grid">
+      <div class="swipe-hint">&larr; Swipe smoothly through all 6 screens &rarr;</div>
+      <div class="shot-grid" id="shotGrid">
         <div class="shot-card">
           <img src="screenshots/01-live-studio.png" alt="Live Studio Home Screen" loading="lazy" />
           <strong>Live Studio (Home)</strong>
-          <span>Hero persona cards, countdown &amp; daily phrase</span>
+          <span>Daily fluency ring, persona hero cards &amp; countdown</span>
         </div>
         <div class="shot-card">
-          <img src="screenshots/02-live-call.png" alt="Live Call Screen with Neural Waveform Orb" loading="lazy" />
-          <strong>Live Call &amp; Diff Card</strong>
-          <span>Collapsible orb, 0.75x–1.25x &amp; color-coded fixes</span>
+          <img src="screenshots/02-live-call.png" alt="Live Call Screen with Neural Waveform Orb and EQ" loading="lazy" />
+          <strong>Live Call &amp; EQ Visualizer</strong>
+          <span>Collapsible orb, 20-bar EQ &amp; color-coded Diff Card</span>
         </div>
         <div class="shot-card">
           <img src="screenshots/03-english-academy.png" alt="English Fluency Academy Screen" loading="lazy" />
           <strong>English Fluency Academy</strong>
-          <span>569 phrases, pronunciation lab &amp; roleplay</span>
+          <span>569 phrases, mastery meter, pronunciation &amp; roleplay</span>
         </div>
         <div class="shot-card">
           <img src="screenshots/04-tech-interview.png" alt="Java Full Stack and SDE Interview Prep Screen" loading="lazy" />
@@ -466,7 +584,7 @@
         <div class="shot-card">
           <img src="screenshots/05-progress-schedule.png" alt="Progress Analytics and Call Scheduler Screen" loading="lazy" />
           <strong>Progress &amp; Scheduler</strong>
-          <span>Animated fluency rings, routines &amp; mistake log</span>
+          <span>Animated fluency rings, routines &amp; mistake notebook</span>
         </div>
         <div class="shot-card">
           <img src="screenshots/06-api-setup.png" alt="Encrypted API Setup and Connection Test Screen" loading="lazy" />
@@ -474,57 +592,71 @@
           <span>Gemini 4/3.8 Live, Deepgram Nova-3 &amp; ElevenLabs</span>
         </div>
       </div>
+      <div class="dots" id="shotDots"></div>
     </section>
 
     <section id="personas">
       <div class="section-head">
-        <h2>Two Elite Human Voice Personas</h2>
-        <p>Switch effortlessly between everyday spoken confidence and senior Java Full Stack / SDE interview mastery.</p>
+        <h2>Two Ultra-Realistic Voice Personas</h2>
+        <p>Built to feel like talking to a world-class English professor and a respected Principal Engineer.</p>
       </div>
-      <div class="grid-2">
-        <div class="glass-card" style="border-color: rgba(0, 240, 255, 0.30);">
-          <span class="pill">Persona 1 • English Fluency</span>
+      <div class="bento-grid">
+        <div class="glass-card span-6" style="border-color: rgba(0, 240, 255, 0.28);">
+          <span class="pill">Persona 1 • Global Fluency</span>
           <h3>Prof. Evelyn Vance — Senior English Coach</h3>
-          <p>Responds naturally to what you meant first, then gently corrects grammar, fillers, vocabulary, and syllable stress.</p>
+          <p>Responds warmly to your meaning first, then coaches grammar, fillers, vocabulary upgrades, and syllable stress.</p>
           <ul>
-            <li><strong>1.5s Smart VAD</strong> never interrupts mid-thought</li>
-            <li><strong>Phonetic Syllable Coach</strong> with 0.75x Slow / 1.0x Normal &amp; Speak &amp; Score</li>
-            <li><strong>569+ Phrases</strong>, Topic of the Day, Shadowing &amp; 5 Roleplays</li>
+            <li><strong>1.5s Smart VAD</strong> patiently waits while you think</li>
+            <li><strong>Phonetic Coach</strong> with 0.75x Slow / 1.0x Normal &amp; Speak &amp; Score (0–100%)</li>
+            <li><strong>569+ Phrases</strong> across 7 real-world categories + Topic of the Day</li>
+            <li><strong>Shadowing &amp; 5 Roleplays</strong> (Foreign Client, Airport, Conference, Salary, CEO Pitch)</li>
           </ul>
         </div>
-        <div class="glass-card" style="border-color: rgba(139, 92, 246, 0.36);">
+        <div class="glass-card span-6" style="border-color: rgba(139, 92, 246, 0.34);">
           <span class="pill pill-violet">Persona 2 • SDE &amp; Java Full Stack</span>
-          <h3>Alex Mercer — Principal SDE &amp; Hiring Manager</h3>
-          <p>Listens to your full technical explanation, spots missing edge cases, and speaks back the 10/10 interview answer aloud.</p>
+          <h3>Alex Mercer — Principal SDE &amp; Manager</h3>
+          <p>Listens without interrupting, audits technical accuracy and edge cases, and speaks the 10/10 model answer aloud.</p>
           <ul>
-            <li><strong>6 Tracks:</strong> Core Java &amp; JVM, Spring Boot, SQL/Indexing, React, DSA &amp; System Design, STAR</li>
-            <li><strong>4-Part Evaluation:</strong> Nailed, Missing, Communication Polish &amp; Model 10/10 Answer</li>
-            <li><strong>Vault &amp; Weak Areas</strong> stored offline via SQLDelight</li>
+            <li><strong>4-Part Evaluation:</strong> What You Nailed, Missing/Incorrect, Communication Polish, 10/10 Spoken Model Answer</li>
+            <li><strong>Deep Thinking Mode:</strong> Configured to <code>HIGH</code> reasoning for technical depth</li>
+            <li><strong>Saved Vault &amp; Weak-Area Revision</strong> backed offline in SQLDelight</li>
+            <li><strong>Try Answering Again</strong> loop until mastery</li>
           </ul>
         </div>
+      </div>
+    </section>
+
+    <section id="curriculum">
+      <div class="section-head">
+        <h2>Interactive Java Full Stack &amp; SDE Explorer</h2>
+        <p>Tap any interview track below to inspect sample questions and 10/10 model answers included offline in the app.</p>
+      </div>
+      <div class="glass-card">
+        <div class="track-tabs" id="trackTabs"></div>
+        <div class="q-box" id="trackContent"></div>
       </div>
     </section>
 
     <section id="architecture">
       <div class="section-head">
         <h2>Single Shared KMP Architecture</h2>
-        <p>Built on Kotlin 2.5.0, Compose Multiplatform, Koin, Ktor OkHttp WebSockets, and SQLDelight 2.4.1.</p>
+        <p>Powered by Kotlin 2.5.0, Compose Multiplatform, Koin, Ktor OkHttp WebSockets, and SQLDelight 2.4.1.</p>
       </div>
-      <div class="grid-3">
-        <div class="glass-card">
-          <span class="pill">Dual Voice Pipeline</span>
-          <h3>Gemini 4 / 3.8 Live + Nova-3</h3>
-          <p>Streams 16kHz PCM audio with configurable thinking levels (Low for chat, High for SDE interviews) and barge-in interruption.</p>
+      <div class="bento-grid">
+        <div class="glass-card span-4">
+          <span class="pill">Voice Pipeline</span>
+          <h3>Gemini 4 / 3.8 Live</h3>
+          <p>Streams 16kHz PCM audio with configurable thinking levels, barge-in interruption, and Deepgram Nova-3 + ElevenLabs/Aura TTS.</p>
         </div>
-        <div class="glass-card">
-          <span class="pill pill-violet">Exact Scheduler</span>
-          <h3>Auto-Ring Routine Engine</h3>
+        <div class="glass-card span-4">
+          <span class="pill pill-violet">Zero-Fail Scheduler</span>
+          <h3>Exact-Time Auto Calls</h3>
           <p>Android <code>AlarmManager.setAlarmClock()</code> + lock-screen <code>IncomingCallActivity</code>; Windows System Tray daemon + popup.</p>
         </div>
-        <div class="glass-card">
+        <div class="glass-card span-4">
           <span class="pill pill-emerald">Encrypted &amp; Offline</span>
           <h3>BYOK + SQLDelight</h3>
-          <p>Encrypted API keys via Android <code>EncryptedSharedPreferences</code> and Windows AES-256-GCM local store.</p>
+          <p>Keys encrypted via Android <code>EncryptedSharedPreferences</code> and Windows AES-256-GCM store while curriculum runs offline.</p>
         </div>
       </div>
     </section>
@@ -532,34 +664,99 @@
 
   <footer>
     <div class="container">
-      SpeakMaster AI v2.0 • Kotlin Multiplatform &amp; Compose Multiplatform •
+      SpeakMaster AI • Built with Kotlin Multiplatform &amp; Compose Multiplatform •
       <a href="https://github.com/Syed-centem/SpeakMasterAI" style="color: var(--cyan);">github.com/Syed-centem/SpeakMasterAI</a>
     </div>
   </footer>
 
   <script>
     (function () {
+      // Scroll Progress Bar
+      const scrollBar = document.getElementById("scrollBar");
+      window.addEventListener("scroll", () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+        scrollBar.style.width = pct.toFixed(1) + "%";
+      }, { passive: true });
+
+      // Mode Switcher & Live Speech Sample
       const tabEng = document.getElementById("tabEnglish");
       const tabInt = document.getElementById("tabInterview");
       const prevEng = document.getElementById("previewEnglish");
       const prevInt = document.getElementById("previewInterview");
-      if (tabEng && tabInt) {
-        tabEng.addEventListener("click", () => {
-          tabEng.classList.add("active");
-          tabInt.classList.remove("active");
-          prevEng.style.display = "block";
-          prevInt.style.display = "none";
-        });
-        tabInt.addEventListener("click", () => {
-          tabInt.classList.add("active");
-          tabEng.classList.remove("active");
-          prevInt.style.display = "block";
-          prevEng.style.display = "none";
-        });
+      const statusPill = document.getElementById("orbStatusPill");
+      let activeMode = "english";
+      let orbBoost = 0;
+
+      tabEng.addEventListener("click", () => {
+        activeMode = "english";
+        tabEng.classList.add("active");
+        tabInt.classList.remove("active");
+        prevEng.style.display = "block";
+        prevInt.style.display = "none";
+      });
+      tabInt.addEventListener("click", () => {
+        activeMode = "interview";
+        tabInt.classList.add("active");
+        tabEng.classList.remove("active");
+        prevInt.style.display = "block";
+        prevEng.style.display = "none";
+      });
+
+      function speakSample(text, rate) {
+        orbBoost = 1;
+        statusPill.textContent = "SPEAKING LIVE SAMPLE...";
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = rate;
+          u.onend = () => {
+            orbBoost = 0;
+            statusPill.textContent = "Midnight Aurora Studio • Live Neural Orb";
+          };
+          u.onerror = () => {
+            orbBoost = 0;
+            statusPill.textContent = "Midnight Aurora Studio • Live Neural Orb";
+          };
+          window.speechSynthesis.speak(u);
+        } else {
+          setTimeout(() => {
+            orbBoost = 0;
+            statusPill.textContent = "Midnight Aurora Studio • Live Neural Orb";
+          }, 2600);
+        }
+      }
+
+      document.getElementById("btnPlaySample").addEventListener("click", () => {
+        if (activeMode === "english") {
+          speakSample(
+            "That makes total sense! By the way, instead of saying I have deployed yesterday, a more natural way to say that is Yesterday I deployed the service and it ran remarkably fast. Try repeating that after me!",
+            1.0
+          );
+        } else {
+          speakSample(
+            "Great start! You nailed HashMap bucket treeification at threshold 8. To make it a 10 out of 10 answer, mention that Java 8 ConcurrentHashMap uses lock-free CAS on empty bins and synchronizes only on the head node during collisions.",
+            1.0
+          );
+        }
+      });
+
+      document.getElementById("btnPlaySlow").addEventListener("click", () => {
+        speakSample("Architecture. AR ki tek chur. Asynchronous. Ay sing kruh nus.", 0.75);
+      });
+
+      // 20-Bar Live EQ Visualizer + Neural Orb Canvas
+      const eqContainer = document.getElementById("eqBars");
+      const bars = [];
+      for (let i = 0; i < 20; i++) {
+        const b = document.createElement("div");
+        b.className = "eq-bar";
+        b.style.height = "8px";
+        eqContainer.appendChild(b);
+        bars.push(b);
       }
 
       const canvas = document.getElementById("orbCanvas");
-      if (!canvas) return;
       const ctx = canvas.getContext("2d");
       let t = 0;
       function draw() {
@@ -567,23 +764,24 @@
         const cx = w / 2, cy = h / 2;
         ctx.clearRect(0, 0, w, h);
 
-        const halo = ctx.createRadialGradient(cx, cy, 16, cx, cy, 185);
-        halo.addColorStop(0, "rgba(0, 240, 255, 0.36)");
+        const ampMult = orbBoost > 0 ? 1.85 : 1.0;
+        const halo = ctx.createRadialGradient(cx, cy, 16, cx, cy, 175);
+        halo.addColorStop(0, orbBoost > 0 ? "rgba(16, 185, 129, 0.42)" : "rgba(0, 240, 255, 0.36)");
         halo.addColorStop(0.5, "rgba(139, 92, 246, 0.14)");
         halo.addColorStop(1, "rgba(7, 10, 18, 0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(cx, cy, 185, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 175, 0, Math.PI * 2);
         ctx.fill();
 
         for (let ring = 0; ring < 3; ring++) {
           ctx.beginPath();
-          const baseR = 84 + ring * 20;
-          const amp = 12 + Math.sin(t * 2.1 + ring) * 5;
+          const baseR = 78 + ring * 18;
+          const amp = (11 + Math.sin(t * 2.1 + ring) * 5) * ampMult;
           for (let i = 0; i <= 90; i++) {
             const a = (i / 90) * Math.PI * 2;
-            const wave = Math.sin(a * (3 + ring) + t * (ring % 2 === 0 ? 1.8 : -2.2)) * 0.6 +
-                         Math.cos(a * 5 - t * 2.5) * 0.4;
+            const wave = Math.sin(a * (3 + ring) + t * (ring % 2 === 0 ? 1.9 : -2.3)) * 0.6 +
+                         Math.cos(a * 5 - t * 2.6) * 0.4;
             const r = baseR + wave * amp;
             const x = cx + Math.cos(a) * r;
             const y = cy + Math.sin(a) * r;
@@ -591,25 +789,109 @@
           }
           ctx.closePath();
           ctx.strokeStyle = ring === 0 ? "#00F0FF" : ring === 1 ? "#8B5CF6" : "#10B981";
-          ctx.globalAlpha = 0.84 - ring * 0.22;
+          ctx.globalAlpha = 0.86 - ring * 0.22;
           ctx.lineWidth = 4 - ring;
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
 
-        const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, 66);
+        const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, 62);
         core.addColorStop(0, "rgba(255,255,255,0.92)");
         core.addColorStop(0.45, "rgba(0,240,255,0.78)");
         core.addColorStop(1, "rgba(139,92,246,0)");
         ctx.fillStyle = core;
         ctx.beginPath();
-        ctx.arc(cx, cy, 66, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 62, 0, Math.PI * 2);
         ctx.fill();
 
-        t += 0.022;
+        // Update EQ bars
+        for (let i = 0; i < bars.length; i++) {
+          const centerDist = 1 - Math.abs(i - 9.5) / 10;
+          const hVal = 6 + Math.abs(Math.sin(t * 2.8 + i * 0.5)) * (14 * ampMult) * (0.4 + 0.6 * centerDist);
+          bars[i].style.height = Math.round(hVal) + "px";
+        }
+
+        t += orbBoost > 0 ? 0.045 : 0.022;
         requestAnimationFrame(draw);
       }
       draw();
+
+      // Mobile Screenshot Carousel Dots
+      const grid = document.getElementById("shotGrid");
+      const dotsWrap = document.getElementById("shotDots");
+      const cards = grid ? grid.querySelectorAll(".shot-card") : [];
+      cards.forEach((_, idx) => {
+        const d = document.createElement("span");
+        d.className = "dot" + (idx === 0 ? " active" : "");
+        dotsWrap.appendChild(d);
+      });
+      if (grid && cards.length) {
+        grid.addEventListener("scroll", () => {
+          const cardW = cards[0].offsetWidth + 14;
+          const activeIdx = Math.min(cards.length - 1, Math.max(0, Math.round(grid.scrollLeft / cardW)));
+          dotsWrap.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === activeIdx));
+        }, { passive: true });
+      }
+
+      // Interactive SDE Curriculum Explorer
+      const tracks = [
+        {
+          name: "Core Java & JVM",
+          badge: "Senior • Collections & Virtual Threads",
+          q: "Walk me through how HashMap works internally in Java 8+ and how ConcurrentHashMap differs under high concurrency.",
+          a: "In Java 8+, HashMap uses a power-of-two Node array, mixes upper hash bits, and converts colliding buckets of 8+ nodes (when capacity >= 64) into Red-Black Trees for O(log N) lookup. ConcurrentHashMap avoids global locks by using lock-free CAS on empty bins and synchronizing only on the head node of a colliding bin."
+        },
+        {
+          name: "Spring Boot & Microservices",
+          badge: "Senior • JPA N+1 & Resilience4j",
+          q: "What causes the Hibernate N+1 query problem and how do you fix it cleanly with pagination?",
+          a: "Fetching N parent entities followed by N lazy child queries causes N+1 roundtrips. Fix with JOIN FETCH or @EntityGraph, and for paginated queries avoid in-memory pagination by running a 2-step fetch: paginated parent IDs first, then JOIN FETCH with WHERE id IN."
+        },
+        {
+          name: "Databases & SQL",
+          badge: "Senior • B+Tree & Isolation",
+          q: "How do MySQL InnoDB composite indexes follow the leftmost prefix rule?",
+          a: "A composite index on (tenant_id, status, created_at) sorts by tenant_id first, then status, then created_at. Queries filtering on (tenant_id) or (tenant_id, status) use the B+Tree directly; skipping tenant_id breaks leftmost lookup. Covering indexes skip the clustered PK lookup entirely."
+        },
+        {
+          name: "React & Web",
+          badge: "Mid-Senior • Hooks & CORS",
+          q: "When do useMemo and useCallback actually help vs. hurt performance?",
+          a: "Reach for useMemo only for genuinely expensive calculations or stabilizing object references passed to React.memo children, and useCallback when passing callbacks to memoized components or effect dependency arrays. Wrapping trivial primitives adds comparison overhead."
+        },
+        {
+          name: "DSA & System Design",
+          badge: "Senior • Distributed Rate Limiter",
+          q: "How do you design an atomic distributed API Rate Limiter across stateless gateways?",
+          a: "Use Token Bucket (for bursts) or Sliding Window Counter backed by centralized Redis. Execute the read-check-decrement inside a single Redis Lua script so concurrent gateway nodes cannot race, and emit X-RateLimit-Remaining plus Retry-After with HTTP 429."
+        },
+        {
+          name: "HR & Behavioral (STAR)",
+          badge: "All Levels • Production Incident",
+          q: "Tell me about a time you diagnosed and resolved a critical production outage under pressure.",
+          a: "Situation & Task: Checkout threw 504s at 15% error rate during launch. Action: Correlated DB pool saturation to a new webhook deploy, rolled back via feature flag in 4 minutes, then moved the external call out of @Transactional into an async outbox queue. Result: Errors dropped to 0.01%."
+        }
+      ];
+
+      const tabsEl = document.getElementById("trackTabs");
+      const contentEl = document.getElementById("trackContent");
+      function renderTrack(idx) {
+        const t = tracks[idx];
+        tabsEl.querySelectorAll(".track-tab").forEach((b, i) => b.classList.toggle("active", i === idx));
+        contentEl.innerHTML =
+          '<span class="pill pill-violet">' + t.badge + '</span>' +
+          '<h4>' + t.q + '</h4>' +
+          '<p><strong style="color: var(--emerald);">10/10 Spoken Model Answer:</strong> ' + t.a + '</p>';
+      }
+      tracks.forEach((t, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "track-tab" + (idx === 0 ? " active" : "");
+        btn.textContent = t.name;
+        btn.addEventListener("click", () => renderTrack(idx));
+        tabsEl.appendChild(btn);
+      });
+      renderTrack(0);
     })();
   </script>
 </body>

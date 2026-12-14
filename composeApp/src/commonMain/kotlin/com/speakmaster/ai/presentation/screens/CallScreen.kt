@@ -127,6 +127,12 @@ fun CallScreen(
                                     modifier = Modifier.size(180.dp)
                                 )
                             }
+                            Spacer(Modifier.height(6.dp))
+                            LiveAudioSpectrumBars(
+                                audioLevel = st.audioLevel,
+                                isActive = st.isCallActive,
+                                isAiSpeaking = st.isAiSpeaking
+                            )
                             SpeedSliderRow(st.playbackSpeed) { callVm.setPlaybackSpeed(it) }
                         }
                     }
@@ -247,7 +253,7 @@ fun CallScreen(
                                     st.isAiSpeaking -> "${st.persona.coachName} is speaking..."
                                     st.isAnalyzing -> "Analyzing fluency & pronunciation..."
                                     st.isCallActive -> "Voice channel open"
-                                    else -> "Tap English Call or Mock Interview to begin"
+                                    else -> "Tap English or Interview above to begin"
                                 },
                                 color = AuroraColors.TextPrimary,
                                 fontSize = 13.sp,
@@ -260,6 +266,14 @@ fun CallScreen(
                             )
                         }
                     }
+                }
+                if (!isScrolled) {
+                    Spacer(Modifier.height(4.dp))
+                    LiveAudioSpectrumBars(
+                        audioLevel = st.audioLevel,
+                        isActive = st.isCallActive,
+                        isAiSpeaking = st.isAiSpeaking
+                    )
                 }
             }
 

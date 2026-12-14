@@ -22,7 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.speakmaster.ai.domain.model.PersonaMode
 import com.speakmaster.ai.domain.model.SessionSubMode
+import com.speakmaster.ai.presentation.components.AnimatedFluencyRing
 import com.speakmaster.ai.presentation.components.AuroraGlassCard
+import com.speakmaster.ai.presentation.components.LivePulseDot
 import com.speakmaster.ai.presentation.components.MetricChip
 import com.speakmaster.ai.presentation.state.ApiSetupViewModel
 import com.speakmaster.ai.presentation.state.AppNavigationState
@@ -114,12 +116,58 @@ fun LiveStudioScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
+                // Daily Readiness Bento Summary Card
+                AuroraGlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    borderColor = AuroraColors.ElectricCyan.copy(alpha = 0.30f),
+                    contentPadding = PaddingValues(16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AnimatedFluencyRing(
+                            score = ui.profile.fluencyScore,
+                            label = "Fluency",
+                            accentColor = AuroraColors.ElectricCyan,
+                            size = 76.dp
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f).padding(start = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                LivePulseDot(AuroraColors.EmeraldMastery)
+                                Text(
+                                    "Daily Fluency Readiness",
+                                    color = AuroraColors.TextPrimary,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                MetricChip("Clarity ${ui.profile.pronunciationScore.toInt()}%", AuroraColors.EmeraldMastery)
+                                MetricChip("Grammar ${ui.profile.grammarAccuracy.toInt()}%", AuroraColors.RoyalViolet)
+                            }
+                            Text(
+                                "${ui.profile.streakDays}-day streak • Goal ${ui.profile.dailyGoalMinutes}m/day",
+                                color = AuroraColors.TextSecondary,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
                 if (isWide) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         PersonaQuickStartCard(
+                            initials = "EV",
                             title = "Start English Conversation",
                             subtitle = "Prof. Evelyn Vance • Real-time grammar diff, phonetic syllables & daily fluency coaching",
                             badge = "GEMINI 4 LIVE • LOW LATENCY",
@@ -132,6 +180,7 @@ fun LiveStudioScreen(
                             modifier = Modifier.weight(1f)
                         )
                         PersonaQuickStartCard(
+                            initials = "AM",
                             title = "Start Java/SDE Mock Interview",
                             subtitle = "Alex Mercer • Java Full Stack, Spring Boot, SQL, DSA & spoken 10/10 model answers",
                             badge = "DEEP THINKING • SDE MENTOR",
@@ -147,6 +196,7 @@ fun LiveStudioScreen(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         PersonaQuickStartCard(
+                            initials = "EV",
                             title = "Start English Conversation",
                             subtitle = "Prof. Evelyn Vance • Real-time grammar diff, phonetic syllables & daily fluency coaching",
                             badge = "GEMINI 4 LIVE • LOW LATENCY",
@@ -159,6 +209,7 @@ fun LiveStudioScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
                         PersonaQuickStartCard(
+                            initials = "AM",
                             title = "Start Java/SDE Mock Interview",
                             subtitle = "Alex Mercer • Java Full Stack, Spring Boot, SQL, DSA & spoken 10/10 model answers",
                             badge = "DEEP THINKING • SDE MENTOR",
@@ -348,6 +399,7 @@ fun LiveStudioScreen(
 
 @Composable
 private fun PersonaQuickStartCard(
+    initials: String,
     title: String,
     subtitle: String,
     badge: String,
@@ -357,7 +409,7 @@ private fun PersonaQuickStartCard(
     modifier: Modifier = Modifier
 ) {
     val borderBrush = Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = 0.16f), accent.copy(alpha = 0.45f), accent.copy(alpha = 0.15f))
+        listOf(Color.White.copy(alpha = 0.18f), accent.copy(alpha = 0.48f), accent.copy(alpha = 0.15f))
     )
     Column(
         modifier = modifier
@@ -366,8 +418,24 @@ private fun PersonaQuickStartCard(
             .border(1.dp, borderBrush, RoundedCornerShape(26.dp))
             .padding(20.dp)
     ) {
-        MetricChip(badge, accent)
-        Spacer(Modifier.height(14.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MetricChip(badge, accent)
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(accent.copy(alpha = 0.20f))
+                    .border(1.dp, accent.copy(alpha = 0.55f), androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(initials, color = accent, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         Text(title, color = AuroraColors.TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp)
         Spacer(Modifier.height(6.dp))
         Text(subtitle, color = AuroraColors.TextSecondary, fontSize = 13.sp, lineHeight = 19.sp)

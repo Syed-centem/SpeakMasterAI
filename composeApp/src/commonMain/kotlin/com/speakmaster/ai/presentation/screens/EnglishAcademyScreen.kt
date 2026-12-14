@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
@@ -106,6 +107,28 @@ fun EnglishAcademyScreen(
                                 label = { Text(sec.title, fontSize = 12.sp, maxLines = 1, softWrap = false) }
                             )
                         }
+                    }
+
+                    // Mastery Progress Meter
+                    val pct = if (ui.totalPhrasesCount > 0) (ui.masteredCount.toFloat() / ui.totalPhrasesCount).coerceIn(0f, 1f) else 0f
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(AuroraColors.BorderSubtle)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(pct.coerceAtLeast(0.03f))
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(50))
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                        listOf(AuroraColors.ElectricCyan, AuroraColors.EmeraldMastery)
+                                    )
+                                )
+                        )
                     }
 
                     if (activeSection == AcademySection.PHRASES) {

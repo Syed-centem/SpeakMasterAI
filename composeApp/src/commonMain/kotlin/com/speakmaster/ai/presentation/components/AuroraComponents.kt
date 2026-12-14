@@ -6,7 +6,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -20,6 +23,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -37,8 +42,66 @@ import com.speakmaster.ai.domain.model.TeacherTurnEvaluation
 import com.speakmaster.ai.presentation.theme.AuroraColors
 import com.speakmaster.ai.presentation.theme.AuroraMotion
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
+
+/**
+ * Slowly drifting atmospheric aurora light canvas for Midnight Aurora Studio.
+ */
+@Composable
+fun AuroraAmbientCanvas(modifier: Modifier = Modifier) {
+    val inf = rememberInfiniteTransition()
+    val drift by inf.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(18_000, easing = LinearEasing), RepeatMode.Restart)
+    )
+
+    Canvas(modifier = modifier.fillMaxSize().background(AuroraColors.ObsidianBg)) {
+        val c1 = Offset(
+            x = size.width * (0.20f + 0.08f * cos(drift)),
+            y = size.height * (0.10f + 0.04f * sin(drift))
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(AuroraColors.ElectricCyan.copy(alpha = 0.13f), Color.Transparent),
+                center = c1,
+                radius = size.minDimension * 0.90f
+            ),
+            center = c1,
+            radius = size.minDimension * 0.90f
+        )
+
+        val c2 = Offset(
+            x = size.width * (0.84f + 0.07f * sin(drift * 0.8f)),
+            y = size.height * (0.24f + 0.05f * cos(drift * 0.8f))
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(AuroraColors.RoyalViolet.copy(alpha = 0.16f), Color.Transparent),
+                center = c2,
+                radius = size.minDimension * 0.95f
+            ),
+            center = c2,
+            radius = size.minDimension * 0.95f
+        )
+
+        val c3 = Offset(
+            x = size.width * 0.50f,
+            y = size.height * (0.88f + 0.03f * sin(drift))
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(AuroraColors.EmeraldMastery.copy(alpha = 0.08f), Color.Transparent),
+                center = c3,
+                radius = size.minDimension * 0.80f
+            ),
+            center = c3,
+            radius = size.minDimension * 0.80f
+        )
+    }
+}
 
 @Composable
 fun AuroraGlassCard(
@@ -47,31 +110,94 @@ fun AuroraGlassCard(
     containerColor: Color = AuroraColors.GlassCard.copy(alpha = 0.92f),
     cornerRadius: Dp = 24.dp,
     contentPadding: PaddingValues = PaddingValues(18.dp),
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && onClick != null) 0.982f else 1f,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f)
+    )
+
     val specularBrush = Brush.verticalGradient(
         listOf(
-            Color.White.copy(alpha = 0.14f),
+            Color.White.copy(alpha = 0.16f),
             borderColor.copy(alpha = 0.65f),
-            borderColor.copy(alpha = 0.25f)
+            borderColor.copy(alpha = 0.22f)
         )
     )
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(cornerRadius))
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        containerColor.copy(alpha = 0.96f),
-                        containerColor.copy(alpha = 0.88f)
-                    )
+    val baseMod = modifier
+        .scale(scale)
+        .clip(RoundedCornerShape(cornerRadius))
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    containerColor.copy(alpha = 0.96f),
+                    containerColor.copy(alpha = 0.88f)
                 )
             )
-            .border(1.dp, specularBrush, RoundedCornerShape(cornerRadius))
-            .animateContentSize(animationSpec = AuroraMotion.sizeExpandSpring)
-            .padding(contentPadding),
+        )
+        .border(1.dp, specularBrush, RoundedCornerShape(cornerRadius))
+        .animateContentSize(animationSpec = AuroraMotion.sizeExpandSpring)
+
+    val clickableMod = if (onClick != null) {
+        baseMod.clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+    } else {
+        baseMod
+    }
+
+    Column(
+        modifier = clickableMod.padding(contentPadding),
         content = content
     )
+}
+
+@Composable
+fun LiveAudioSpectrumBars(
+    audioLevel: Float,
+    isActive: Boolean,
+    isAiSpeaking: Boolean,
+    barCount: Int = 20,
+    modifier: Modifier = Modifier
+) {
+    val smoothed by animateFloatAsState(
+        targetValue = audioLevel.coerceIn(0f, 1f),
+        animationSpec = spring(dampingRatio = 0.75f, stiffness = 450f)
+    )
+    val inf = rememberInfiniteTransition()
+    val phase by inf.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(1_400, easing = LinearEasing), RepeatMode.Restart)
+    )
+
+    Canvas(modifier = modifier.height(26.dp).fillMaxWidth()) {
+        val totalW = size.width
+        val gap = 4.dp.toPx()
+        val barW = ((totalW - gap * (barCount - 1)) / barCount).coerceAtLeast(3.dp.toPx())
+        val center = (barCount - 1) / 2f
+
+        for (i in 0 until barCount) {
+            val distNorm = 1f - (abs(i - center) / (center + 0.5f)).coerceIn(0f, 1f)
+            val wave = if (isActive) {
+                0.22f + 0.78f * abs(sin(phase + i * 0.48f)) * (0.25f + smoothed * 0.95f) * (0.45f + 0.55f * distNorm)
+            } else {
+                0.14f + 0.08f * distNorm
+            }
+            val barH = (size.height * wave).coerceIn(4.dp.toPx(), size.height)
+            val x = i * (barW + gap)
+            val y = (size.height - barH) / 2f
+            val color = if (isAiSpeaking) AuroraColors.ElectricCyan else AuroraColors.RoyalViolet
+            drawRoundRect(
+                brush = Brush.verticalGradient(listOf(color, AuroraColors.EmeraldMastery.copy(alpha = 0.75f))),
+                topLeft = Offset(x, y),
+                size = Size(barW, barH),
+                cornerRadius = CornerRadius(barW / 2f, barW / 2f),
+                alpha = if (isActive) 0.92f else 0.35f
+            )
+        }
+    }
 }
 
 @Composable
@@ -79,7 +205,7 @@ fun AnimatedFluencyRing(
     score: Float,
     label: String,
     accentColor: Color,
-    size: Dp = 92.dp,
+    size: Dp = 88.dp,
     modifier: Modifier = Modifier
 ) {
     val animatedScore by animateFloatAsState(
@@ -114,7 +240,7 @@ fun AnimatedFluencyRing(
             Text(
                 text = "${animatedScore.toInt()}%",
                 color = AuroraColors.TextPrimary,
-                fontSize = 18.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = (-0.5).sp
             )
@@ -166,8 +292,8 @@ fun NeuralWaveformOrb(
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        primaryGlow.copy(alpha = 0.32f + smoothedLevel * 0.25f),
-                        AuroraColors.RoyalViolet.copy(alpha = 0.12f),
+                        primaryGlow.copy(alpha = 0.34f + smoothedLevel * 0.25f),
+                        AuroraColors.RoyalViolet.copy(alpha = 0.14f),
                         Color.Transparent
                     ),
                     center = Offset(cx, cy),
@@ -207,15 +333,15 @@ fun NeuralWaveformOrb(
                         width = (if (compact) 2.2f else 3.4f - ring * 0.8f).dp.toPx(),
                         cap = StrokeCap.Round
                     ),
-                    alpha = (0.88f - ring * 0.24f).coerceAtLeast(0.22f)
+                    alpha = (0.90f - ring * 0.24f).coerceAtLeast(0.24f)
                 )
             }
 
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = 0.88f),
-                        primaryGlow.copy(alpha = 0.74f),
+                        Color.White.copy(alpha = 0.90f),
+                        primaryGlow.copy(alpha = 0.76f),
                         AuroraColors.RoyalViolet.copy(alpha = 0.36f),
                         Color.Transparent
                     ),
@@ -522,4 +648,20 @@ fun MetricChip(label: String, color: Color) {
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
     }
+}
+
+@Composable
+fun LivePulseDot(color: Color, modifier: Modifier = Modifier) {
+    val inf = rememberInfiniteTransition()
+    val alpha by inf.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse)
+    )
+    Box(
+        modifier = modifier
+            .size(8.dp)
+            .clip(CircleShape)
+            .background(color.copy(alpha = alpha))
+    )
 }
